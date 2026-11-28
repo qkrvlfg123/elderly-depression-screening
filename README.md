@@ -610,24 +610,26 @@ POST /predict  {"text": "STT로 변환된 답변"}
 | 2 | **답변 1개 단위 학습** — 화자 통합본이 아니라 답변 단위로 학습 · 평가 | 학습과 서비스의 입력 분량 일치. 800자에서 떨어지는 0.057을 줄이는 방향 |
 | 3 | **통계적 보정과 등급 기준 재설정** — 선택용 화자로 Platt 또는 isotonic 보정 | 시연 문장으로 정한 재조정 대체. 목표 재현율에 맞춘 경계 |
 | 4 | **개인 기준선 대비 변화** — 타인과의 비교가 아니라 본인의 평소 점수 대비 이탈 감지 | 말투 · 나이에 따른 고정 편향 제거. 서비스가 매일 쌓는 자료의 구조와 맞음 |
-| 5 | **음향 특성 결합** — 피치 · 휴지 · 발화 속도 | 텍스트 변환 과정에서 사라지는 정보. 선행연구에서 결합 시 소폭 향상 보고(아래 근거). 표본이 작고 조건이 달라 이 데이터에서 직접 확인 필요 |
+| 5 | **음향 특성 결합** — 피치 · 휴지 · 발화 속도 | 텍스트 변환 과정에서 사라지는 정보. 선행연구에서 결합 시 향상 보고(아래 근거). 표본이 작아 이 데이터에서 직접 확인 필요 |
 | 6 | **STT 출력으로 재학습 · 재평가** | 전사 표기 단서 제거, 실제 입력 분포에 맞춤 |
 
-**음향 결합의 선행연구 근거** (검색 요약 기준, 원문 대조 전)
+**음향 결합의 선행연구 근거** (원문 확인. 실험 계획은 [`docs/audio_fusion_plan.md`](./docs/audio_fusion_plan.md))
 
-| 연구 | 조건 | 보고된 결과 |
+| 연구 | 데이터와 라벨 | 보고된 결과 |
 |---|---|---|
-| Shen et al., 2022 | 음성 · 텍스트 결합 모델 | F1: 음성만 0.77, 텍스트만 0.83, 결합 0.85 |
-| Frontiers in Psychiatry, 2025 | 환자 면담 189건, 음성 · 텍스트 · 표 데이터 결합 | 결합 모델 AUROC 0.88, 단일 입력보다 높다고 보고 |
-| 한국 노인 음성 연구 (Journal of Affective Disorders, 2021) | 감정 유도 문장을 읽은 음성의 음향 특징 | AUC 남성 0.91, 여성 0.80 |
-| Shin et al., 2021 | 93명, 음성 특징 21개 | 우울 여부 구분 가능하다고 보고 |
+| Shen et al., 2022 | DAIC-WoZ 142명(PHQ-8 10점 이상) · EATD 162명(SDS, 우울 30명) | F1: DAIC-WoZ 음성 0.77 · 텍스트 0.83 · 결합 0.85. EATD 음성 0.66 · 텍스트 0.65 · 결합 0.71 |
+| Weber et al., 2025 | DAIC-WOZ 189명(PHQ-8 10점 초과), 시험 47명 | 시험 AUROC: 음성 0.42 · 텍스트 0.60 · 음성+텍스트 0.73 · 표 데이터까지 결합 0.88 |
+| Shin et al., 2021 | 서울대병원 외래 93명, 면담 진단, 음성 특징 21개 | 음성 단독 3집단 분류 AUC 65.9% |
+| Low et al., 2020 | 체계적 검토 127편 | 우울 화자에서 기본주파수와 그 범위 감소가 반복 관찰. 교차검증만 쓴 연구가 많아 과적합 가능성 지적 |
 
-- 결합의 이득은 작은 편(위 2022년 연구에서 텍스트 대비 +0.02).
-- 대부분 100\~200명 규모이고 의사가 진단한 환자와 정상인의 비교. 이 프로젝트는 2문항 자가보고가 라벨이라 조건이 다름.
-- 임상 면담 공개 데이터의 연구들은 데이터 누수로 성능이 과대평가된다는 체계적 검토가 있음. 같은 화자 단위 분할과 선택 · 시험 분리가 전제.
+- 결합의 이득은 연구마다 차이가 큼. F1 기준 +0.02\~+0.06(Shen), AUROC 기준 +0.13(Weber, 음성+텍스트 대 텍스트).
+- 이득이 큰 결과일수록 표본이 작음. Weber의 시험 화자는 47명이고 결합 대 단독의 통계 검정 없음.
+- 음성 단독은 약한 편(Weber 0.42, Shin 0.659).
+- 고령층만 대상으로 한 근거는 확보하지 못함.
+- 이 프로젝트의 평가 화자 규모에서 AUROC 차이의 신뢰구간 폭은 약 ±0.03. 이득이 그보다 작으면 차이를 확인하기 어려움.
 - AI-Hub 71703에는 음성 파일이 함께 있어, 같은 화자 · 같은 분할에서 텍스트 단독과 결합을 직접 비교할 수 있음.
 
-1\~3은 새 데이터 없이 지금 자료로 가능. 4\~6은 서비스 사용 자료가 쌓여야 가능.
+1\~3은 새 데이터 없이 지금 자료로 가능. 5는 AI-Hub의 음성 원본을 받으면 가능. 4와 6은 서비스 사용 자료가 쌓여야 가능.
 
 ---
 
@@ -666,6 +668,8 @@ results/
   report_stats.json          데이터 점검, 하위집단, 보정, 임계값 등 이 보고서의 나머지 수치
 docs/
   API명세.md                 추론 API 입출력 명세
+  audio_fusion_plan.md       음향 특징 결합 실험 계획 (실행 전)
+  final_report.pdf           이 보고서의 PDF
   figs/                      그림 11장
 ```
 
@@ -722,6 +726,8 @@ python src/06_report_figures.py --csv speakers_clean_kssds.csv
 - Zaheer M, et al. Big Bird: Transformers for Longer Sequences. *NeurIPS*. 2020.
 - Lin TY, Goyal P, Girshick R, He K, Dollár P. Focal Loss for Dense Object Detection. *ICCV*. 2017.
 - Shin D, Cho WI, Park C, Rhee SJ, Kim MJ, Lee H, et al. Detection of Minor and Major Depression through Voice as a Biomarker Using Machine Learning. *Journal of Clinical Medicine*. 2021;10(14):3046.
-- Shen Y, Yang H, Lin L. Automatic Depression Detection: An Emotional Audio-Textual Corpus and a GRU/BiLSTM-based Model. *ICASSP*. 2022. arXiv:2202.08210.
+- Shen Y, Yang H, Lin L. Automatic Depression Detection: An Emotional Audio-Textual Corpus and a GRU/BiLSTM-based Model. arXiv:2202.08210. 2022.
+- Weber J, Weber M, Lopez Alcaraz JM. Depression diagnosis from patient interviews using multimodal machine learning. *Frontiers in Psychiatry*. 2025;16:1694762.
+- Low DM, Bentley KH, Ghosh SS. Automated assessment of psychiatric disorders using speech: A systematic review. *Laryngoscope Investigative Otolaryngology*. 2020;5(1):96–116.
 - 신다운. 「음성과 텍스트를 이용하여 우울증 및 자살 위험을 평가하는 인공지능 기반 임상의사결정지원시스템에 관한 연구」. 서울대학교 대학원 의학박사 학위논문. 2022.
 - Xu L, et al. (2023). *Frontiers in Psychiatry*. 생애 회고 요법의 노년기 우울 개선 효과에 관한 메타분석 (기획 문서에서 인용한 문헌).
