@@ -1,0 +1,623 @@
+{
+  "seed": 42,
+  "n_boot": 2000,
+  "n_perm": 2000,
+  "data_check": {
+    "n_rows_before_exclusion": 5823,
+    "n_excluded_label_mismatch": 4,
+    "n_speakers": 5819,
+    "n_positive": 1354,
+    "positive_rate": 0.2327,
+    "missing": {
+      "text": 0,
+      "PHQ2": 0,
+      "GAD2": 0,
+      "age": 0,
+      "sex": 0,
+      "edu": 0
+    },
+    "duplicate_speaker_id": 0,
+    "duplicate_text": 0,
+    "phq2_counts": {
+      "0": 3724,
+      "1": 741,
+      "2": 778,
+      "3": 210,
+      "4": 209,
+      "5": 50,
+      "6": 67,
+      "7": 17,
+      "8": 23
+    },
+    "share_ge1_ge2_ge3": [
+      0.36,
+      0.2327,
+      0.099
+    ],
+    "chars_total": 124063866,
+    "chars_mean": 21320,
+    "chars_median": 11813,
+    "chars_min": 17,
+    "chars_max": 288201,
+    "n_under_500_chars": 9,
+    "keywords_median": 17,
+    "keywords_min_max": [
+      1,
+      49
+    ],
+    "age_mean": 65.6,
+    "age_min_max": [
+      59,
+      92
+    ],
+    "sex_counts": {
+      "남자": 1663,
+      "여자": 4156
+    },
+    "edu_share_value_7_or_9": 0.664,
+    "edu_n_over_25": 6,
+    "phq2_gad2_spearman": 0.666
+  },
+  "input_coverage": {
+    "KLUE 계열": {
+      "max_chars": 6400,
+      "median_coverage": 0.542,
+      "share_fully_read": 0.276
+    },
+    "KoBigBird": {
+      "max_chars": 30000,
+      "median_coverage": 1.0,
+      "share_fully_read": 0.768
+    },
+    "TF-IDF 기준 모델": {
+      "max_chars": 20000,
+      "median_coverage": 1.0,
+      "share_fully_read": 0.698
+    },
+    "답변 1개 분량": {
+      "max_chars": 800,
+      "median_coverage": 0.068,
+      "share_fully_read": 0.004
+    }
+  },
+  "label_vs_covariates": {
+    "성별": {
+      "groups": {
+        "남자": {
+          "n": 1663,
+          "positive_rate": 0.2044
+        },
+        "여자": {
+          "n": 4156,
+          "positive_rate": 0.244
+        }
+      },
+      "chi2_p": 0.00142
+    },
+    "나이": {
+      "groups": {
+        "60~64": {
+          "n": 3267,
+          "positive_rate": 0.2222
+        },
+        "65~69": {
+          "n": 1276,
+          "positive_rate": 0.2429
+        },
+        "70~74": {
+          "n": 567,
+          "positive_rate": 0.2205
+        },
+        "75+": {
+          "n": 709,
+          "positive_rate": 0.2722
+        }
+      },
+      "chi2_p": 0.024
+    },
+    "text_length": {
+      "median_chars_positive": 12111,
+      "median_chars_negative": 11767,
+      "mannwhitney_p": 0.191
+    }
+  },
+  "same_test_speakers": {
+    "n_train": 4655,
+    "n_test": 1164,
+    "n_test_positive": 258,
+    "글자 수만": {
+      "auroc": 0.5136,
+      "ci95": [
+        0.4723,
+        0.5527
+      ]
+    },
+    "인구학 변수": {
+      "auroc": 0.5635,
+      "ci95": [
+        0.5207,
+        0.6042
+      ]
+    },
+    "TF-IDF + 로지스틱": {
+      "auroc": 0.646,
+      "ci95": [
+        0.6091,
+        0.6834
+      ]
+    },
+    "4모델 앙상블 (앞 800자)": {
+      "auroc": 0.6042,
+      "ci95": [
+        0.5662,
+        0.6445
+      ]
+    },
+    "4모델 앙상블 (전체 텍스트)": {
+      "auroc": 0.6613,
+      "ci95": [
+        0.6256,
+        0.6965
+      ]
+    },
+    "permutation_test_ensemble": {
+      "null_mean": 0.4999,
+      "null_max": 0.5818,
+      "p_value": 0.0004997501249375312
+    },
+    "paired_diff": {
+      "앙상블 − TF-IDF": {
+        "diff": 0.0153,
+        "ci95": [
+          -0.0155,
+          0.0452
+        ]
+      },
+      "TF-IDF − 인구학": {
+        "diff": 0.0825,
+        "ci95": [
+          0.0338,
+          0.1308
+        ]
+      },
+      "전체 텍스트 − 앞 800자": {
+        "diff": 0.0571,
+        "ci95": [
+          0.0196,
+          0.095
+        ]
+      }
+    },
+    "spearman": {
+      "앙상블 vs TF-IDF": 0.693,
+      "앙상블 vs 글자 수": 0.098,
+      "앙상블 vs 나이": 0.227,
+      "전체 텍스트 vs 앞 800자": 0.542
+    }
+  },
+  "thresholds": {
+    "raw_threshold_table": [
+      {
+        "threshold": 0.4,
+        "recall": 0.988,
+        "precision": 0.229,
+        "specificity": 0.051,
+        "flagged_rate": 0.958,
+        "tp": 255,
+        "fp": 860,
+        "fn": 3,
+        "tn": 46
+      },
+      {
+        "threshold": 0.45,
+        "recall": 0.965,
+        "precision": 0.242,
+        "specificity": 0.14,
+        "flagged_rate": 0.883,
+        "tp": 249,
+        "fp": 779,
+        "fn": 9,
+        "tn": 127
+      },
+      {
+        "threshold": 0.5,
+        "recall": 0.911,
+        "precision": 0.261,
+        "specificity": 0.265,
+        "flagged_rate": 0.774,
+        "tp": 235,
+        "fp": 666,
+        "fn": 23,
+        "tn": 240
+      },
+      {
+        "threshold": 0.55,
+        "recall": 0.748,
+        "precision": 0.287,
+        "specificity": 0.47,
+        "flagged_rate": 0.578,
+        "tp": 193,
+        "fp": 480,
+        "fn": 65,
+        "tn": 426
+      },
+      {
+        "threshold": 0.6,
+        "recall": 0.519,
+        "precision": 0.336,
+        "specificity": 0.708,
+        "flagged_rate": 0.343,
+        "tp": 134,
+        "fp": 265,
+        "fn": 124,
+        "tn": 641
+      },
+      {
+        "threshold": 0.612,
+        "recall": 0.415,
+        "precision": 0.329,
+        "specificity": 0.759,
+        "flagged_rate": 0.279,
+        "tp": 107,
+        "fp": 218,
+        "fn": 151,
+        "tn": 688
+      },
+      {
+        "threshold": 0.64,
+        "recall": 0.26,
+        "precision": 0.368,
+        "specificity": 0.873,
+        "flagged_rate": 0.156,
+        "tp": 67,
+        "fp": 115,
+        "fn": 191,
+        "tn": 791
+      },
+      {
+        "threshold": 0.68,
+        "recall": 0.085,
+        "precision": 0.431,
+        "specificity": 0.968,
+        "flagged_rate": 0.044,
+        "tp": 22,
+        "fp": 29,
+        "fn": 236,
+        "tn": 877
+      }
+    ],
+    "youden": {
+      "threshold": 0.584,
+      "recall": 0.609,
+      "precision": 0.326,
+      "specificity": 0.641,
+      "flagged_rate": 0.414,
+      "tp": 157,
+      "fp": 325,
+      "fn": 101,
+      "tn": 581,
+      "J": 0.25
+    },
+    "raw_watch_boundary": 0.612,
+    "raw_refer_boundary": 0.64,
+    "raw_range": [
+      0.294,
+      0.752
+    ],
+    "share_raw_below_0.50": 0.226,
+    "share_raw_above_0.78": 0.0,
+    "grades": {
+      "전체 텍스트": {
+        "안정": {
+          "n": 839,
+          "share": 0.721,
+          "positive_rate": 0.18
+        },
+        "관찰": {
+          "n": 143,
+          "share": 0.123,
+          "positive_rate": 0.28
+        },
+        "상담 권유": {
+          "n": 182,
+          "share": 0.156,
+          "positive_rate": 0.368
+        }
+      },
+      "앞 800자": {
+        "안정": {
+          "n": 764,
+          "share": 0.656,
+          "positive_rate": 0.186
+        },
+        "관찰": {
+          "n": 122,
+          "share": 0.105,
+          "positive_rate": 0.23
+        },
+        "상담 권유": {
+          "n": 278,
+          "share": 0.239,
+          "positive_rate": 0.317
+        }
+      }
+    }
+  },
+  "calibration": {
+    "bins_mean_score": [
+      0.399,
+      0.466,
+      0.507,
+      0.534,
+      0.556,
+      0.577,
+      0.598,
+      0.619,
+      0.642,
+      0.682
+    ],
+    "bins_observed_rate": [
+      0.077,
+      0.086,
+      0.138,
+      0.197,
+      0.207,
+      0.207,
+      0.316,
+      0.319,
+      0.276,
+      0.393
+    ],
+    "mean_score": 0.558,
+    "observed_rate": 0.222,
+    "brier": 0.2765,
+    "brier_constant_base_rate": 0.1725
+  },
+  "subgroups": {
+    "전체": {
+      "n": 1164,
+      "n_positive": 258,
+      "auroc": 0.6613,
+      "ci95": [
+        0.625,
+        0.6979
+      ],
+      "auroc_800": 0.6042,
+      "ci95_800": [
+        0.5661,
+        0.6426
+      ],
+      "mean_raw": 0.558,
+      "refer_rate": 0.156,
+      "refer_recall": 0.26,
+      "refer_specificity": 0.873
+    },
+    "성별: 남자": {
+      "n": 323,
+      "n_positive": 62,
+      "auroc": 0.6594,
+      "ci95": [
+        0.5887,
+        0.7264
+      ],
+      "auroc_800": 0.6248,
+      "ci95_800": [
+        0.5453,
+        0.6988
+      ],
+      "mean_raw": 0.544,
+      "refer_rate": 0.118,
+      "refer_recall": 0.177,
+      "refer_specificity": 0.897
+    },
+    "성별: 여자": {
+      "n": 841,
+      "n_positive": 196,
+      "auroc": 0.6603,
+      "ci95": [
+        0.6173,
+        0.7016
+      ],
+      "auroc_800": 0.5968,
+      "ci95_800": [
+        0.5525,
+        0.6403
+      ],
+      "mean_raw": 0.563,
+      "refer_rate": 0.171,
+      "refer_recall": 0.286,
+      "refer_specificity": 0.864
+    },
+    "나이: 60~64": {
+      "n": 651,
+      "n_positive": 130,
+      "auroc": 0.6893,
+      "ci95": [
+        0.6407,
+        0.7371
+      ],
+      "auroc_800": 0.6078,
+      "ci95_800": [
+        0.5564,
+        0.6583
+      ],
+      "mean_raw": 0.544,
+      "refer_rate": 0.131,
+      "refer_recall": 0.277,
+      "refer_specificity": 0.906
+    },
+    "나이: 65~69": {
+      "n": 239,
+      "n_positive": 56,
+      "auroc": 0.6249,
+      "ci95": [
+        0.5418,
+        0.7092
+      ],
+      "auroc_800": 0.5956,
+      "ci95_800": [
+        0.5054,
+        0.6842
+      ],
+      "mean_raw": 0.567,
+      "refer_rate": 0.188,
+      "refer_recall": 0.25,
+      "refer_specificity": 0.831
+    },
+    "나이: 70+": {
+      "n": 274,
+      "n_positive": 72,
+      "auroc": 0.6075,
+      "ci95": [
+        0.5332,
+        0.6821
+      ],
+      "auroc_800": 0.5868,
+      "ci95_800": [
+        0.5063,
+        0.6635
+      ],
+      "mean_raw": 0.582,
+      "refer_rate": 0.19,
+      "refer_recall": 0.236,
+      "refer_specificity": 0.827
+    },
+    "길이: 짧은 절반": {
+      "n": 583,
+      "n_positive": 125,
+      "auroc": 0.6343,
+      "ci95": [
+        0.5812,
+        0.6855
+      ],
+      "auroc_800": 0.5886,
+      "ci95_800": [
+        0.535,
+        0.6425
+      ],
+      "mean_raw": 0.551,
+      "refer_rate": 0.141,
+      "refer_recall": 0.232,
+      "refer_specificity": 0.884
+    },
+    "길이: 긴 절반": {
+      "n": 581,
+      "n_positive": 133,
+      "auroc": 0.688,
+      "ci95": [
+        0.6377,
+        0.7356
+      ],
+      "auroc_800": 0.6197,
+      "ci95_800": [
+        0.5664,
+        0.6728
+      ],
+      "mean_raw": 0.565,
+      "refer_rate": 0.172,
+      "refer_recall": 0.286,
+      "refer_specificity": 0.862
+    }
+  },
+  "member_agreement_retrained_ep5": {
+    "members": [
+      "KoBigBird_1234_f",
+      "KoBigBird_2222_f",
+      "KLUE-RoBERTa_888",
+      "KLUE-BERT_42"
+    ],
+    "n": 1164,
+    "spearman": [
+      [
+        1.0,
+        0.822,
+        0.399,
+        0.336
+      ],
+      [
+        0.822,
+        1.0,
+        0.36,
+        0.335
+      ],
+      [
+        0.399,
+        0.36,
+        1.0,
+        0.346
+      ],
+      [
+        0.336,
+        0.335,
+        0.346,
+        1.0
+      ]
+    ]
+  },
+  "tfidf_top_ngrams": {
+    "toward_risk": [
+      ".그",
+      "요.그",
+      "형제",
+      ".그래",
+      "자서 ",
+      " 자식",
+      "싶어요",
+      "자식",
+      "살면서",
+      "자서",
+      "도 힘",
+      " 형제",
+      " 은행",
+      "래 갖",
+      "예전",
+      "로워",
+      " 예전",
+      " 성격",
+      "혼자서",
+      "망설이",
+      " 술",
+      "성격",
+      "버스",
+      " 지하",
+      "맙고 ",
+      "하철",
+      "설이",
+      "없는데",
+      "은행",
+      "래도 "
+    ],
+    "toward_normal": [
+      "것들",
+      "드폰",
+      "핸드폰",
+      "핸드",
+      " 것들",
+      " 핸드",
+      "드폰이",
+      " 핸",
+      " 것은",
+      "애기 ",
+      "나네요",
+      "놀고 ",
+      "놀고",
+      " 예,",
+      "폰이",
+      "이케",
+      "휴가 ",
+      "것을",
+      "그것이",
+      "예,",
+      "예, ",
+      "정적으",
+      "던 기",
+      "것을 ",
+      "드폰 ",
+      " 것을",
+      " 애기",
+      "억에 ",
+      " 놀고",
+      "나네"
+    ]
+  }
+}

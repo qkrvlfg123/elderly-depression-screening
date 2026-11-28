@@ -5,6 +5,10 @@ scikit-learn
 pandas
 numpy
 
+# 보고서용 통계 · 그림 (06_report_figures.py)
+matplotlib
+scipy
+
 # API 서버
 fastapi
 uvicorn
