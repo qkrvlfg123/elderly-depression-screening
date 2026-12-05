@@ -15,6 +15,7 @@
 - 수치는 `results/`의 JSON 파일에 있는 값. 발표 당시 수치처럼 파일이 없는 값에는 **(기록)** 표시.
 - 실제 서비스 사용자의 발화로는 성능 시험 미실시. 아래 수치는 전부 공개 데이터의 평가 화자 1,164명 기준.
 - 라이브 데모(팀 서비스): https://sarangbang-autobiography.vercel.app/ — 팀이 함께 만든 사랑방 자서전 서비스의 배포본. 이 저장소가 담당한 범위는 그중 데이터 분석(모델 학습·평가·추론 API)이며, 화면과 자서전 제작 흐름은 팀 작업.
+- 판단 기록: [`DECISIONS.md`](DECISIONS.md) (판단 15건) · 재실행 일치 확인 결과: [`results/repro_report.md`](results/repro_report.md). 두 문서는 작업이 끝난 뒤 보고서와 코드에서 모아 정리한 사후 기록.
 - 같은 내용의 PDF 보고서: [`docs/final_report.pdf`](./docs/final_report.pdf)
 
 ---
@@ -490,7 +491,7 @@ TF-IDF 모델에서 계수가 큰 글자 n-gram을 확인. 해석 가능한 모�
 | 서비스 입력 분량에서의 성능 | 앞 800자 0.604 (0.564–0.644) | 전체 텍스트보다 0.057 낮다 |
 | 집단별로 고른지 | 성별 AUROC 차이는 없고, 고령일수록 점수 ↑ · 판별력 ↓ 경향 | 나이 편향 가능성 |
 | 점수를 확률로 읽어도 되는지 | 보정곡선, Brier 0.277 대 0.173 | 안 된다. 순위로만 사용 |
-| 같은 입력에 같은 결과가 나오는지 | 시드 고정, `06` 2회 실행 결과 일치 | 재현된다 |
+| 같은 입력에 같은 결과가 나오는지 | 시드 고정. `src/repro_check.py` 로 `06` 을 2회 실행해 415개 항목 일치, 커밋된 결과와도 415개 일치 | 재현된다 |
 
 ---
 
@@ -684,6 +685,29 @@ docs/
 
 - 원본 데이터(`speakers*.csv`)와 모델 가중치는 AI-Hub 이용 조건과 용량 때문에 저장소에서 제외.
 - 화자별 예측 파일(`results/preds/`)은 AI-Hub 화자 ID와 연결된 모델 출력이라 업로드 제외. 저장소에는 집계된 JSON과 그림만 있다.
+
+### 재실행 일치
+
+```bash
+# 데이터 없이 되는 범위 - 대조 도구가 조건을 바꿔도 같은 판정을 내는지
+python src/repro_check.py
+
+# 통계 단계 전체 - 화자 CSV 와 예측으로 두 번 돌려 비교
+python src/repro_check.py --csv speakers.csv --write-report
+```
+
+seed 를 박아 두는 것이 목적이 아니라 **같은 입력에 같은 결과**가 목적이다. seed 가 박혀 있어도 사전 순회 순서나 경로가 결과에 섞이면 재실행에서 값이 흔들린다. 그래서 두 번째 실행은 조건을 하나 바꾼다 - `PYTHONHASHSEED` 를 다른 값으로 두고 출력 폴더 경로도 다르게 둔다.
+
+2026-12-05 실행 결과([`results/repro_report.md`](results/repro_report.md))
+
+| 비교 대상 | 결과 |
+|---|---|
+| `06_report_figures.py` 2회 실행 | `report_stats.json` 415개 항목 일치 |
+| 커밋된 `results/report_stats.json` 과의 대조 | 415개 항목 전부 일치 |
+
+비교 범위에 부트스트랩 2,000회, 순열검정 2,000회, 하위집단별 성능, 보정곡선, 모델 간 일치도가 모두 들어간다.
+
+덮지 못한 범위 - 4모델 학습은 GPU 로 모델당 1~7시간이고 가중치를 저장소에 올리지 않아 비교 대상이 아니다. 학습 당시 torch·transformers 버전 기록도 남아 있지 않다([`DECISIONS.md`](DECISIONS.md) D15). 문장 분리(KSSDS)는 별도 환경을 요구해 넣지 않았고, 그림(PNG)은 생성 시각이 바이트에 섞여 재실행마다 달라지므로 비교하지 않는다.
 
 **기술 스택** — Python 3.12 이상 · PyTorch · Transformers(KoBigBird · KLUE-BERT · KLUE-RoBERTa) · scikit-learn · KSSDS · FastAPI
 

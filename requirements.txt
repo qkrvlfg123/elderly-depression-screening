@@ -1,3 +1,8 @@
+# 통계·검증 단계의 버전은 requirements.lock.txt 에 == 로 고정했다.
+# 재현이 확인된 범위도 그 파일 기준(results/repro_report.md).
+# 아래 학습 단계는 GPU 환경에서 돌렸고 당시 버전 기록이 남아 있지 않아 고정하지 않는다
+# (DECISIONS.md D15).
+
 # 모델링 / 학습
 torch>=2.0
 transformers>=4.40

@@ -1,0 +1,211 @@
+"""재실행 일치 확인 — 같은 입력으로 두 번 돌려 같은 결과가 나오는지 본다.
+
+실행
+    python src/repro_check.py                                  # 데이터 없이 되는 범위만
+    python src/repro_check.py --csv speakers.csv               # 통계·그림 단계 전체를 두 번
+    python src/repro_check.py --csv speakers.csv --write-report
+
+왜 두 번 돌리는지
+    seed 를 박는 것이 목적이 아니라 "같은 입력에 같은 결과"가 목적이다. seed 가 박혀
+    있어도 사전 순회 순서나 경로가 결과에 섞이면 재실행에서 값이 흔들린다. 그래서
+    두 번째 실행은 조건을 하나 바꾼다 — PYTHONHASHSEED 를 다른 값으로 두고 출력
+    폴더 경로도 다르게 한다.
+
+비교 범위
+    --csv 를 준 경우
+      06_report_figures.py 를 두 번 돌려 report_stats.json 전체를 비교한다.
+      부트스트랩 2,000회·순열검정 2,000회·하위집단·보정곡선·모델 간 일치도가 모두 들어 있다.
+      커밋된 results/report_stats.json 과도 맞춰 본다.
+    --csv 가 없는 경우
+      check_report_numbers.py 를 두 조건으로 돌려 판정과 출력이 같은지 본다.
+
+덮지 못하는 범위
+    4모델 학습(02)은 GPU 로 모델당 1~7시간이고 가중치를 저장소에 올리지 않아 이 비교에
+    넣지 않는다. 학습 당시 torch·transformers 버전 기록도 남아 있지 않다. 그림(PNG)은
+    생성 시각이 바이트에 섞여 재실행마다 달라지므로 비교하지 않는다.
+"""
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def run(cmd, cwd, hashseed):
+    env = dict(os.environ)
+    env["PYTHONHASHSEED"] = str(hashseed)
+    env["PYTHONIOENCODING"] = "utf-8"
+    env["MPLBACKEND"] = "Agg"
+    p = subprocess.run([sys.executable, *cmd], cwd=str(cwd), env=env,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return p.returncode, p.stdout, p.stderr
+
+
+def flatten(obj, prefix=""):
+    out = {}
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            out.update(flatten(v, f"{prefix}.{k}" if prefix else str(k)))
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            out.update(flatten(v, f"{prefix}[{i}]"))
+    else:
+        out[prefix] = obj
+    return out
+
+
+def compare(a, b, label, bad):
+    fa, fb = flatten(a), flatten(b)
+    keys = sorted(set(fa) | set(fb))
+    wrong = [k for k in keys if fa.get(k, "<없음>") != fb.get(k, "<없음>")]
+    if wrong:
+        bad.append(f"{label}: {len(wrong)}/{len(keys)}개 항목이 다름")
+        for k in wrong[:20]:
+            bad.append(f"    {k}: {fa.get(k, '<없음>')} vs {fb.get(k, '<없음>')}")
+    return len(keys), wrong
+
+
+def versions():
+    out = {"python": sys.version.split()[0]}
+    for mod in ("numpy", "pandas", "sklearn", "scipy", "matplotlib"):
+        try:
+            out[mod] = __import__(mod).__version__
+        except Exception:
+            out[mod] = "(없음)"
+    return out
+
+
+def without_data(bad, report):
+    outs = []
+    for hashseed in ("0", "12345"):
+        d = Path(tempfile.mkdtemp(prefix="repro_nodata_"))
+        try:
+            rc, so, se = run([str(ROOT / "src" / "check_report_numbers.py")], d, hashseed)
+            outs.append((rc, so.strip()))
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+    if outs[0] != outs[1]:
+        bad.append("check_report_numbers.py 의 판정이나 출력이 조건에 따라 달라짐")
+        bad.append(f"    {outs[0]}\n    vs\n    {outs[1]}")
+    else:
+        report.append("check_report_numbers.py 를 두 조건(PYTHONHASHSEED 0/12345, 서로 다른 작업 "
+                      f"폴더)으로 돌려 종료 코드 {outs[0][0]} 와 출력 일치")
+
+
+def with_data(csv, pred_dir, bad, report):
+    csv = Path(csv).resolve()
+    if not csv.is_file():
+        bad.append(f"화자 CSV 를 찾지 못함: {csv}")
+        return False
+    pred_dir = Path(pred_dir).resolve()
+    if not pred_dir.is_dir():
+        bad.append(f"화자별 예측 폴더를 찾지 못함: {pred_dir}")
+        return False
+
+    tmp = Path(tempfile.mkdtemp(prefix="repro_"))
+    runs = {}
+    try:
+        for name, hashseed in (("A", "0"), ("B", "12345")):
+            d = tmp / f"run{name}_{hashseed}"
+            (d / "figs").mkdir(parents=True)
+            out = d / "report_stats.json"
+            rc, so, se = run([str(ROOT / "src" / "06_report_figures.py"),
+                              "--csv", str(csv), "--pred-dir", str(pred_dir),
+                              "--fig-dir", str(d / "figs"), "--out", str(out)],
+                             ROOT / "src", hashseed)
+            if rc != 0:
+                bad.append(f"run{name} 06_report_figures.py 실패(코드 {rc})\n{se[-1200:]}")
+                return False
+            runs[name] = json.loads(out.read_text(encoding="utf-8"))
+            print(f"  run{name} 완료 (PYTHONHASHSEED={hashseed}, 출력 {d.name})")
+
+        n, wrong = compare(runs["A"], runs["B"], "report_stats.json", bad)
+        if not wrong:
+            report.append(f"06_report_figures.py 2회 실행 — report_stats.json {n}개 항목 일치 "
+                          "(부트스트랩 2,000회·순열검정 2,000회·하위집단·보정곡선 포함)")
+
+        committed = json.loads((ROOT / "results" / "report_stats.json").read_text(encoding="utf-8"))
+        fa, fb = flatten(runs["A"]), flatten(committed)
+        keys = sorted(set(fa) | set(fb))
+        off = [k for k in keys if fa.get(k, "<없음>") != fb.get(k, "<없음>")]
+        if off:
+            report.append(f"커밋된 results/report_stats.json 과 {len(off)}/{len(keys)}개 항목이 다름")
+            for k in off[:15]:
+                report.append(f"    {k}: 커밋 {fb.get(k, '<없음>')} / 이번 {fa.get(k, '<없음>')}")
+        else:
+            report.append(f"커밋된 results/report_stats.json 과 {len(keys)}개 항목 전부 일치")
+        return True
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--csv", default=None, help="화자 단위 CSV(저장소에 없음)")
+    ap.add_argument("--pred-dir", default=str(ROOT / "results" / "preds"),
+                    help="화자별 예측 폴더(저장소에 없음)")
+    ap.add_argument("--write-report", action="store_true", help="results/repro_report.md 를 갱신")
+    args = ap.parse_args()
+
+    bad, report = [], []
+    print("=== 재실행 일치 확인 ===")
+    v = versions()
+    print("환경: " + " · ".join(f"{k} {x}" for k, x in v.items()))
+
+    print("\n[데이터 없이 되는 범위]")
+    without_data(bad, report)
+
+    if args.csv:
+        print("\n[화자 CSV 와 예측으로 통계 단계를 두 번]")
+        with_data(args.csv, args.pred_dir, bad, report)
+    else:
+        report.append("화자 CSV 를 주지 않아 통계 단계 재실행은 건너뜀")
+
+    print("\n=== 결과 ===")
+    for line in report:
+        print("  " + line)
+    if bad:
+        print("\n=== 어긋난 항목 ===")
+        for line in bad:
+            print("  " + line)
+        print(f"\n재실행 일치 실패 — {len(bad)}건")
+    else:
+        print("\n재실행 일치 확인됨")
+
+    if args.write_report:
+        from datetime import date
+        md = ROOT / "results" / "repro_report.md"
+        lines = [
+            "# 재실행 일치 확인 결과", "",
+            f"확인 날짜 {date.today().isoformat()}. 생성 도구 `src/repro_check.py`.", "",
+            "같은 입력으로 두 번 실행해 산출을 비교한 기록. 두 번째 실행은 조건을 하나 바꿈 — "
+            "`PYTHONHASHSEED` 를 다른 값으로 두고 출력 폴더 경로도 다르게 둠.", "",
+            "## 환경", "", "| 항목 | 값 |", "| --- | --- |",
+            *[f"| {k} | {x} |" for k, x in v.items()], "",
+            "## 비교 결과", "", *[f"- {line}" for line in report], "",
+        ]
+        if bad:
+            lines += ["## 어긋난 항목", "", *[f"- {line}" for line in bad], ""]
+        lines += [
+            "## 덮지 못한 범위", "",
+            "- 4모델 학습(`02_train_final.py`)은 GPU 로 모델당 1~7시간이고 가중치를 저장소에 "
+            "올리지 않아 비교 대상이 아님. 학습 당시 torch·transformers 버전 기록도 남아 있지 않음.",
+            "- 문장 분리(`01_preprocess_kssds.py`)는 KSSDS 가 별도 환경을 요구해 넣지 않음.",
+            "- 그림 파일(PNG)은 생성 시각이 바이트에 섞여 재실행마다 달라지므로 비교하지 않음.",
+            "",
+        ]
+        md.write_text("\n".join(lines), encoding="utf-8")
+        print(f"\n기록: {md}")
+
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

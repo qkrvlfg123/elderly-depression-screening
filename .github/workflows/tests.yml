@@ -18,3 +18,5 @@ jobs:
         run: python src/check_report_numbers.py
       - name: 역방향 시험 (수치를 어긋나게 바꾸면 잡히는지)
         run: python src/report_selftest.py
+      - name: 재실행 일치 (데이터 없이 되는 범위)
+        run: python src/repro_check.py

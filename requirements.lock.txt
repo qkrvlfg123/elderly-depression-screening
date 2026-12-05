@@ -1,0 +1,20 @@
+# 통계·검증 단계의 버전 고정 — 2026-12-05 기준
+#
+# 이 목록이 덮는 범위는 데이터가 있으면 재현되는 단계다.
+#   src/05_baseline.py        기준 모델 (글자 수 · 인구학 · TF-IDF)
+#   src/06_report_figures.py  데이터 점검 · 신뢰성 통계 · 그림
+#   src/check_report_numbers.py / src/report_selftest.py / src/repro_check.py
+#
+# 아래 버전에서 재실행 일치를 실제로 확인했다(results/repro_report.md).
+# 확인 환경: Python 3.14.5, Windows.
+#
+# 학습 단계(src/02_train_final.py)의 torch·transformers 는 고정하지 않는다.
+# 학습은 GPU 환경에서 돌렸고 당시 버전 기록이 남아 있지 않다. 모르는 값을 == 로
+# 박으면 "고정했다"는 표시만 남고 실제로는 재현되지 않는다. 판단 기록은
+# DECISIONS.md D15 참고.
+
+numpy==2.5.0
+pandas==3.0.3
+scikit-learn==1.9.0
+scipy==1.18.0
+matplotlib==3.11.1
