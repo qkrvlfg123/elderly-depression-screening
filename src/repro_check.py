@@ -136,9 +136,14 @@ def with_data(csv, pred_dir, bad, report):
         keys = sorted(set(fa) | set(fb))
         off = [k for k in keys if fa.get(k, "<없음>") != fb.get(k, "<없음>")]
         if off:
-            report.append(f"커밋된 results/report_stats.json 과 {len(off)}/{len(keys)}개 항목이 다름")
+            # 커밋된 수치가 지금 코드에서 다시 나오지 않는 상태이므로 미달로 센다.
+            # 먼저 의심할 것은 라이브러리 버전 차이. 버전이 바뀐 것이 원인이면
+            # 그 버전에서 다시 만든 값으로 커밋본을 갱신하고 근거를 남길 것.
+            bad.append(f"커밋된 results/report_stats.json 과 {len(off)}/{len(keys)}개 항목이 다름"
+                       " - 커밋된 수치가 지금 코드에서 다시 나오지 않는다"
+                       f" (이번 실행 환경: {versions()})")
             for k in off[:15]:
-                report.append(f"    {k}: 커밋 {fb.get(k, '<없음>')} / 이번 {fa.get(k, '<없음>')}")
+                bad.append(f"    {k}: 커밋 {fb.get(k, '<없음>')} / 이번 {fa.get(k, '<없음>')}")
         else:
             report.append(f"커밋된 results/report_stats.json 과 {len(keys)}개 항목 전부 일치")
         return True
