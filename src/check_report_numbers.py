@@ -275,6 +275,37 @@ def main():
           [full["auroc"], serving["inputs"]["full"]["PHQ2>=3"]["auroc"]], 0.0015,
           "절단점 2점·3점 AUROC")
 
+    # 6.4 배포 등급별 결과 표. 이 표의 18개 값은 JSON 안에서만 검사하고 README 와는
+    # 대조하지 않아, README 쪽이 틀어져도 아무 검사가 잡지 못했다. 2026-12-06 에 넣었다.
+    for inp_label, key in (("전체 텍스트", "full"), (r"앞 800자 \(답변 1개\)", "800")):
+        blk = serving["inputs"][key]["PHQ2>=2"]
+        gr, rf, wt = blk["grade_rate"], blk["refer"], blk["watch"]
+        every(r"\| " + inp_label + r" \| ([\d.]+)% / ([\d.]+)% / ([\d.]+)% "
+              r"\| ([\d.]+) / ([\d.]+) / ([\d.]+) "
+              r"\| ([\d.]+) / ([\d.]+) / ([\d.]+)% \|",
+              [num(gr["green"]) * 100, num(gr["yellow"]) * 100, num(gr["red"]) * 100,
+               rf["recall"], rf["precision"], rf["specificity"],
+               wt["recall"], wt["precision"], num(wt["flagged_rate"]) * 100],
+              0.06, f"배포 등급별 결과 표({key})")
+
+    # 등급별 실제 위험군 비율 표. 안정·관찰은 JSON 에 따로 없고 tp/fp 에서 유도된다.
+    #   관찰(노랑만) = (watch.tp − refer.tp) / (watch 표시수 − refer 표시수)
+    #   안정(초록)   = (위험군 − watch.tp) / (전체 − watch 표시수)
+    grade_rates = {}
+    for key in ("full", "800"):
+        blk = serving["inputs"][key]["PHQ2>=2"]
+        rf, wt = blk["refer"], blk["watch"]
+        w_flag, r_flag = wt["tp"] + wt["fp"], rf["tp"] + rf["fp"]
+        grade_rates[key] = [
+            (n_pos - wt["tp"]) / (n_test - w_flag) * 100,          # 안정
+            (wt["tp"] - rf["tp"]) / (w_flag - r_flag) * 100,       # 관찰
+            num(rf["precision"]) * 100,                            # 상담 권유
+        ]
+    for i, grade in enumerate(("안정", "관찰", "상담 권유")):
+        every(r"\| " + grade + r" \| ([\d.]+)% \| ([\d.]+)% \|",
+              [grade_rates["full"][i], grade_rates["800"][i]], 0.06,
+              f"등급별 실제 위험군 비율({grade})")
+
     # 최종 4모델 표(배포 가중치 열)
     members = serving["inputs"]["full"]["members_auroc"]
     # 모델 이름으로 시작하는 표가 여러 개(에폭별 AUROC 등) 있어, '최종 4모델' 절만 잘라 본다.
