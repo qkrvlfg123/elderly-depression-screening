@@ -17,6 +17,7 @@ README(보고서)의 표와 그림 중 results/ 의 다른 JSON에 없는 것을
        (문장 분리 전 CSV도 가능. 이 스크립트는 문장 분리 결과를 쓰지 않는다)
 """
 import os
+import sys
 import json
 import argparse
 
@@ -81,6 +82,18 @@ def read_pred(path, col):
     return dict(zip(d["sid"].astype(str), d[col].astype(float)))
 
 
+def env_versions():
+    """결과를 만든 환경. report_stats.json 에 같이 싣는다."""
+    import sys as _sys
+    out = {"python": _sys.version.split()[0]}
+    for mod in ("numpy", "pandas", "sklearn", "scipy"):
+        try:
+            out[mod] = __import__(mod).__version__
+        except Exception:
+            out[mod] = "(없음)"
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--csv", required=True)
@@ -88,9 +101,15 @@ def main():
     ap.add_argument("--fig-dir", default=os.path.join(C.ROOT, "docs", "figs"))
     ap.add_argument("--out", default=os.path.join(C.RESULTS, "report_stats.json"))
     args = ap.parse_args()
+    # 콘솔 기본 인코딩이 cp949 인 환경(윈도)에서 출력에 섞인 수학 기호(−, U+2212)로
+    # 죽는 일이 있었다. 호출하는 쪽이 PYTHONIOENCODING 을 주지 않아도 되게 여기서 고정한다.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     os.makedirs(args.fig_dir, exist_ok=True)
     rng = np.random.default_rng(SEED)
-    out = {"seed": SEED, "n_boot": N_BOOT, "n_perm": N_PERM}
+    # 환경을 함께 적는다. 뒤에 커밋본과 수치가 어긋났을 때 먼저 볼 곳이
+    # 라이브러리 버전인데, 기록이 없으면 그 비교를 할 수 없다.
+    out = {"seed": SEED, "n_boot": N_BOOT, "n_perm": N_PERM, "env": env_versions()}
 
     def save(fig, name):
         fig.savefig(os.path.join(args.fig_dir, name), facecolor="white")

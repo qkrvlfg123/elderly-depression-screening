@@ -698,14 +698,14 @@ python src/repro_check.py --csv speakers.csv --write-report
 
 seed 를 박아 두는 것이 목적이 아니라 **같은 입력에 같은 결과**가 목적이다. seed 가 박혀 있어도 사전 순회 순서나 경로가 결과에 섞이면 재실행에서 값이 흔들린다. 그래서 두 번째 실행은 조건을 하나 바꾼다 - `PYTHONHASHSEED` 를 다른 값으로 두고 출력 폴더 경로도 다르게 둔다.
 
-2026-12-05 실행 결과([`results/repro_report.md`](results/repro_report.md))
+2026-12-06 실행 결과([`results/repro_report.md`](results/repro_report.md))
 
 | 비교 대상 | 결과 |
 |---|---|
-| `06_report_figures.py` 2회 실행 | `report_stats.json` 415개 항목 일치 |
-| 커밋된 `results/report_stats.json` 과의 대조 | 415개 항목 전부 일치 |
+| `06_report_figures.py` 2회 실행 | `report_stats.json` 420개 항목 일치 |
+| 커밋된 `results/report_stats.json` 과의 대조 | 415개 항목 전부 일치 (환경 기록 `env` 는 비교에서 제외) |
 
-비교 범위에 부트스트랩 2,000회, 순열검정 2,000회, 하위집단별 성능, 보정곡선, 모델 간 일치도가 모두 들어간다.
+비교 범위에 부트스트랩 2,000회, 순열검정 2,000회, 하위집단별 성능, 보정곡선, 모델 간 일치도가 모두 들어간다. 결과 파일에는 그 값을 만든 환경(`env`: python·numpy·pandas·sklearn·scipy 버전)도 함께 적는다. 커밋본과 수치가 어긋났을 때 먼저 볼 곳이 라이브러리 버전이기 때문이다. 이 대조는 어긋나면 미달로 판정한다(종료 코드 1, 판단 기록 D16·D17).
 
 덮지 못한 범위 - 4모델 학습은 GPU 로 모델당 1~7시간이고 가중치를 저장소에 올리지 않아 비교 대상이 아니다. 학습 당시 torch·transformers 버전 기록도 남아 있지 않다([`DECISIONS.md`](DECISIONS.md) D15). 문장 분리(KSSDS)는 별도 환경을 요구해 넣지 않았고, 그림(PNG)은 생성 시각이 바이트에 섞여 재실행마다 달라지므로 비교하지 않는다.
 

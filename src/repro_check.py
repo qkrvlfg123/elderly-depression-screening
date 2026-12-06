@@ -94,9 +94,13 @@ def without_data(bad, report):
     if outs[0] != outs[1]:
         bad.append("check_report_numbers.py 의 판정이나 출력이 조건에 따라 달라짐")
         bad.append(f"    {outs[0]}\n    vs\n    {outs[1]}")
+    elif outs[0][0] != 0:
+        # 두 실행이 서로 같아도 검사 자체가 실패(0 아님)했다면 통과로 적으면 안 된다.
+        bad.append(f"check_report_numbers.py 가 두 조건에서 똑같이 실패함(종료 코드 {outs[0][0]}) "
+                   "- 문서 수치와 커밋된 결과가 어긋난 상태다")
     else:
         report.append("check_report_numbers.py 를 두 조건(PYTHONHASHSEED 0/12345, 서로 다른 작업 "
-                      f"폴더)으로 돌려 종료 코드 {outs[0][0]} 와 출력 일치")
+                      "폴더)으로 돌려 종료 코드 0 와 출력 일치")
 
 
 def with_data(csv, pred_dir, bad, report):
@@ -134,6 +138,19 @@ def with_data(csv, pred_dir, bad, report):
         committed = json.loads((ROOT / "results" / "report_stats.json").read_text(encoding="utf-8"))
         fa, fb = flatten(runs["A"]), flatten(committed)
         keys = sorted(set(fa) | set(fb))
+        # env.* 는 결과를 만든 환경을 적어 둔 메타데이터이지 결과값이 아니다. 값 비교에서
+        # 빼고 따로 적는다. 넣어 두면 환경이 다를 때마다 "값이 다름"이 줄줄이 잡혀
+        # 정작 봐야 할 수치 차이가 묻힌다.
+        env_c = {k[4:]: v for k, v in fb.items() if k.startswith("env.")}
+        env_n = {k[4:]: v for k, v in fa.items() if k.startswith("env.")}
+        if env_c or env_n:
+            moved_env = sorted(k for k in set(env_c) | set(env_n) if env_c.get(k) != env_n.get(k))
+            report.append("환경 기록 - 커밋본과 "
+                          + ("같음" if not moved_env else
+                             "다름: " + ", ".join(f"{k} {env_c.get(k, '<없음>')}→{env_n.get(k, '<없음>')}"
+                                                  for k in moved_env))
+                          + " (값 비교에서는 제외)")
+        keys = [k for k in keys if not k.startswith("env.")]
         off = [k for k in keys if fa.get(k, "<없음>") != fb.get(k, "<없음>")]
         if off:
             # 커밋된 수치가 지금 코드에서 다시 나오지 않는 상태이므로 미달로 센다.
