@@ -20,3 +20,5 @@ jobs:
         run: python src/report_selftest.py
       - name: 재실행 일치 (데이터 없이 되는 범위)
         run: python src/repro_check.py
+      - name: 재실행 일치 검사 자체의 역방향 시험
+        run: python src/repro_check.py --selftest
