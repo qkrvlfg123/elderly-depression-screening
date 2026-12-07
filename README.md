@@ -774,13 +774,19 @@ python src/06_report_figures.py --csv speakers_clean_kssds.csv
 ### 데이터 없이 할 수 있는 검증
 
 ```bash
-python src/check_report_numbers.py   # 이 문서의 숫자 ↔ 결과 JSON 대조 (320개 항목)
-python src/report_selftest.py        # 위 대조의 역방향 시험 (22가지)
+python src/check_report_numbers.py          # 이 문서의 숫자 ↔ 결과 JSON 대조 (320개 항목)
+python src/report_selftest.py               # 위 대조의 역방향 시험 (22가지)
+python src/check_preprocess_shared.py       # 전처리가 common.py 한 곳에 있는지 (4가지)
+python src/check_preprocess_shared.py --selftest   # 위 검사의 역방향 시험
 ```
 
 AI-Hub 원본과 모델 가중치는 저장소에 없으므로 위 재현 명령은 데이터를 받은 뒤에만 돌아간다. 데이터 없이 확인할 수 있는 것은 두 가지다.
 
 `check_report_numbers.py`는 저장된 결과 JSON만으로 320개 항목을 본다. 세 묶음이다. ① 내부 재계산 — 제외 전후 화자 수, 양성률과 점수 분포 합, 혼동행렬 네 칸에서 재현율·정밀도·특이도·표시율, 등급 비율 합, 임계값 표의 단조성(절단점이 올라가면 재현율은 내려가고 특이도는 올라간다), 기준선 Brier = p(1−p), 교차검증 폴드에서 평균·표준편차, 신뢰구간이 점추정을 감싸는지, 순열검정 p가 순열 횟수로 도달 가능한 값인지. ② 파일 간 교차 — 앙상블·TF-IDF·인구학 모델의 AUROC와 평가 화자 구성이 `final_serving.json`·`report_stats.json`·`baseline_cv.json`에서 같은지. ③ 문서 대조 — 이 보고서의 숫자(화자 수, 분할, 핵심 수치 표 6줄, 상담 권유 등급 지표, 절단점 2점·3점, 최종 4모델 표)가 결과 파일과 같은지. 부트스트랩 신뢰구간은 파일마다 난수를 따로 뽑아 몬테카를로 오차가 남으므로(관측 최대 차이 0.003) 파일 간 비교는 점추정 0.002, 신뢰구간 0.01 폭 안에서 같다고 본다.
+
+`check_preprocess_shared.py`는 전처리가 흩어지지 않았는지 본다. 네 가지다. ① `src/` 안에서 `common.py` 밖이 토크나이저를 직접 부르지 않는지(`padding="max_length"` · `return_tensors="pt"`), ② 문장 분할 정규식을 다시 정의하지 않는지, ③ `encode_chunks`가 넘기는 인자가 `truncation` · `max_length` · `padding="max_length"` · `return_tensors="pt"` 그대로인지(가짜 토크나이저로 인자를 받아 확인), ④ 학습 청킹(`chunk_text_train_legacy`)과 평가·서빙 청킹(`chunk_text`)의 알려진 차이가 그대로인지. ④는 차이를 없애라는 검사가 아니라 차이가 사라지면 실패시키는 검사다. 두 함수는 문장부호가 없는 입력에서 갈라지고(학습 쪽이 상한을 넘는 한 덩어리를 만든다), 합치려면 재학습이 필요하므로 모르는 사이에 바뀌지 않게 고정해 둔다.
+
+이 검사를 둔 이유는 발표 최종본 서버에서 실제로 일어난 일 때문이다. 그 서버는 토크나이저 호출에서 패딩 인자를 빠뜨렸고, KoBigBird는 입력 길이에 따라 어텐션 방식이 바뀌므로 평가와 다른 연산을 했다. 예외도 지연도 없이 그럴듯한 점수가 나오는 고장이라 결과만 봐서는 드러나지 않는다. 그 전까지는 서빙 쪽에 "학습(02)·평가(03)와 같이 패딩"이라는 주석으로 규약을 지키고 있었고, 주석은 검사되지 않는다.
 
 `report_selftest.py`는 파일을 임시 폴더로 복사해 22가지로 일부러 어긋나게 바꾸고(문서 수치 8곳, 결과 JSON 14곳) 위 대조가 보고하는지 본다. 21가지가 보고된다. 이 시험에서 교차검증 폴드별 값을 아무도 보지 않는다는 빈틈이 드러나 평균·표준편차 재계산을 추가했다. 남은 1가지는 TF-IDF 상위 n-gram 목록이고, 숫자가 아니라 글자 조합 목록이라 재계산에 원본 텍스트가 필요하다.
 
