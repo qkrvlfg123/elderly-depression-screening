@@ -17,6 +17,7 @@
 - 라이브 데모(팀 서비스): https://sarangbang-autobiography.vercel.app/ — 팀이 함께 만든 사랑방 자서전 서비스의 배포본. 이 저장소가 담당한 범위는 그중 데이터 분석(모델 학습·평가·추론 API)이며, 화면과 자서전 제작 흐름은 팀 작업.
 - 판단 기록: [`DECISIONS.md`](DECISIONS.md) (판단 15건) · 재실행 일치 확인 결과: [`results/repro_report.md`](results/repro_report.md). 두 문서는 작업이 끝난 뒤 보고서와 코드에서 모아 정리한 사후 기록.
 - 같은 내용의 PDF 보고서: [`docs/final_report.pdf`](./docs/final_report.pdf)
+- 데이터 설계 · 통계 검정 · SHAP · 트러블슈팅까지 더 자세히 쓴 종합 보고서: [`docs/종합보고서.pdf`](./docs/종합보고서.pdf)
 
 ---
 
@@ -679,6 +680,8 @@ speakers_clean_kssds.csv
       v  03_evaluate_final.py        서빙 구성(ensemble.json) 작성, 평가 -> results/final_serving.json
       |- 05_baseline.py              기준 모델(인구학, TF-IDF) 비교, 5겹 교차검증 -> results/baseline_cv.json
       |- 06_report_figures.py        데이터 점검, 신뢰성 통계, 그림 -> results/report_stats.json, docs/figs/
+      |- 07_report_figures_struct.py 종합보고서 그림(구조 · 트러블슈팅) -> docs/figs/
+      |- 08_report_figures_data.py   종합보고서 그림(검정 · SHAP) -> results/report_data_stats.json, docs/figs/
       v  04_serve_api.py             FastAPI 앙상블 서버 (원점수, 재조정, 행복지수, 3단계 등급)
 ```
 
@@ -692,17 +695,23 @@ src/
   04_serve_api.py            앙상블 추론 API (FastAPI)
   demo_gradio.py             추론 엔진 단독 시연 (Gradio). 04 의 함수를 그대로 불러 쓴다
   05_baseline.py             기준 모델 비교, 교차검증
-  06_report_figures.py       보고서용 통계와 그림
+  06_report_figures.py       보고서용 통계와 그림 (fig01~11)
+  07_report_figures_struct.py  종합보고서 그림 — 구조 · 트러블슈팅 (fig12~20)
+  08_report_figures_data.py    종합보고서 그림 — 통계 검정 · SHAP · 검증 (fig21~30)
 results/
   final_serving.json         배포 모델 평가 지표 (등급별, 신뢰구간 포함)
   repro_final4.json          재학습 epoch별 평가 AUROC
   baseline_cv.json           기준 모델 평가, 교차검증 AUROC
   report_stats.json          데이터 점검, 하위집단, 보정, 임계값 등 이 보고서의 나머지 수치
+  report_data_stats.json     종합보고서의 통계 검정 · SHAP · 교차검증 수치
 docs/
   API명세.md                 추론 API 입출력 명세
   audio_fusion_plan.md       음향 특징 결합 실험 계획 (실행 전)
   final_report.pdf           이 보고서의 PDF
-  figs/                      그림 11장
+  종합보고서.md              데이터 설계부터 트러블슈팅·한계까지 묶은 종합 보고서
+  종합보고서.pdf             위 문서의 PDF
+  make_report_pdf.py         종합보고서.md -> PDF
+  figs/                      그림 30장
 ```
 
 - 원본 데이터(`speakers*.csv`)와 모델 가중치는 AI-Hub 이용 조건과 용량 때문에 저장소에서 제외.
@@ -765,6 +774,11 @@ python src/05_baseline.py --csv speakers_clean_kssds.csv
 
 # 6) 보고서용 통계와 그림. 2) · 3)이 저장한 results/preds/ 가 있어야 함
 python src/06_report_figures.py --csv speakers_clean_kssds.csv
+
+# 7) 종합보고서용 그림과 PDF
+python src/07_report_figures_struct.py --csv speakers.csv
+python src/08_report_figures_data.py --csv speakers.csv
+python docs/make_report_pdf.py
 ```
 
 - 걸리는 시간(RTX 4070 기준, 기록): 학습은 KoBigBird 모델당 약 7시간, KLUE 계열 약 1시간. 평가 약 30분. 기준 모델 비교와 `06`은 CPU에서 각 약 5분.
