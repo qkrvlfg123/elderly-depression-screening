@@ -68,8 +68,7 @@ def predict(name, inf, texts, device):
     probs = []
     with torch.no_grad():
         for s in range(0, len(rows), bs):
-            enc = tok([r[1] for r in rows[s:s + bs]], truncation=True, max_length=inf["max_len"],
-                      padding="max_length", return_tensors="pt").to(device)
+            enc = C.encode_chunks(tok, [r[1] for r in rows[s:s + bs]], inf["max_len"], device)
             probs.append(torch.sigmoid(mdl(**enc).logits.float()[:, 0]).cpu().numpy())
     del mdl; torch.cuda.empty_cache()
     p = pd.Series(np.concatenate(probs)).groupby([r[0] for r in rows]).agg(C.aggregate)

@@ -73,9 +73,7 @@ def predict_one(text, m):
     """평가(03)와 같은 청킹(chunk_text)과 집계(aggregate)."""
     probs = []
     for c in C.chunk_text(text, m["chunk_chars"], m["max_chunks"]):
-        # 학습(02)·평가(03)와 같이 max_len까지 패딩 (KoBigBird는 길이에 따라 어텐션 방식이 바뀜)
-        enc = m["tok"](c, truncation=True, max_length=m["max_len"], padding="max_length",
-                       return_tensors="pt").to(DEVICE)
+        enc = C.encode_chunks(m["tok"], c, m["max_len"], DEVICE)
         with torch.no_grad():
             probs.append(torch.sigmoid(m["mdl"](**enc).logits.float())[0][0].item())
     return C.aggregate(probs)

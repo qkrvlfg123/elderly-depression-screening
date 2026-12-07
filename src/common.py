@@ -1,9 +1,15 @@
 # -*- coding: utf-8 -*-
 """
-공통 모듈. 평가(03)·서빙(04)·기준 모델(05)이 같은 처리와 지표를 쓰도록 한 곳에 모은다.
-학습(02)은 청킹에 자체 함수(sent_chunks, 같은 문장부호 분할 규칙)를 쓰고 여기서는 지표·기록 함수만 가져다 쓴다.
+공통 모듈. 학습(02)·평가(03)·서빙(04)·기준 모델(05)이 같은 처리와 지표를 쓰도록 한 곳에 모은다.
+
+전처리를 파일마다 따로 적으면 한 곳만 빠져도 조용히 어긋난다. 실제로 발표 최종본 서버는
+패딩 인자를 빠뜨렸고, 그 탓에 KoBigBird가 학습 때와 다른 어텐션 경로로 돌았다. 그래서
+토크나이저 호출과 청킹은 전부 여기에 두고, src/check_preprocess_shared.py 가 다른 파일에서
+직접 호출하는 곳이 생기지 않았는지 검사한다.
 
   - chunk_text / aggregate : 텍스트 청킹과 화자 단위 집계 (평가·서빙 공통)
+  - chunk_text_train_legacy : 학습(02)이 쓴 청킹. chunk_text 와 다르다(아래 주석 참고)
+  - encode_chunks : 토크나이저 호출 (학습·평가·서빙 공통)
   - load_speakers / final_test_ids : 데이터 로드와 화자 단위 8:2 분할의 test 화자
   - screening_metrics / bootstrap_ci / log_experiment : 평가 지표와 기록
 """
@@ -56,6 +62,41 @@ def chunk_text(text, chunk_chars, max_chunks):
         chunks.append(cur)
     long_enough = [c for c in chunks if len(c) > 20]
     return long_enough or chunks or [str(text)]
+
+
+def chunk_text_train_legacy(text, chunk_chars, max_chunks):
+    """학습(02)이 쓴 청킹. chunk_text 와 분할 규칙이 같지 않으므로 이름을 나눠 둔다.
+
+    chunk_text 에는 `while len(s) > chunk_chars` 로 긴 문장을 상한 단위로 쪼개는 줄이 있고
+    이 함수에는 없다. 그래서 문장부호가 없는 입력에서는 이 함수가 상한을 넘는 한 덩어리를
+    만들고 토크나이저가 뒤를 잘라낸다. 문장부호가 있는 정상 텍스트에서는 거의 같다
+    (speakers.csv 앞 1,500명 기준 KoBigBird 설정 0.0%, KLUE 설정 0.9% 가 다름).
+    차이는 src/check_preprocess_shared.py 가 합성 입력으로 고정해 둔다.
+
+    배포 모델은 이 함수로 만든 청크로 학습됐다. 두 함수를 합치려면 재학습이 필요하므로
+    지금은 합치지 않고, 서로 다르다는 사실을 코드와 검사에 남긴다.
+    """
+    ss = [p.strip() for p in re.split(r"(?<=[.!?])\s*", str(text)) if p.strip()]
+    ch, cur = [], ""
+    for s in ss:
+        if len(cur) + len(s) + 1 > chunk_chars and cur: ch.append(cur); cur = s
+        else: cur = (cur + " " + s).strip()
+        if len(ch) >= max_chunks: break
+    if cur and len(ch) < max_chunks: ch.append(cur)
+    return [c for c in ch if len(c) > 20]
+
+
+def encode_chunks(tok, texts, max_len, device=None):
+    """학습·평가·서빙이 공통으로 쓰는 토크나이저 호출.
+
+    max_length 까지 패딩하는 것이 핵심이다. KoBigBird는 입력 길이에 따라 어텐션 방식이
+    바뀌므로(block_size 64 · num_random_blocks 3 이면 704토큰 이하에서 original_full 로
+    전환), 패딩을 빼면 학습 때와 다른 연산을 한다. 인자를 한 곳에 두어 그 일이 다시
+    일어나지 않게 한다.
+    """
+    enc = tok(texts, truncation=True, max_length=max_len,
+              padding="max_length", return_tensors="pt")
+    return enc.to(device) if device is not None else enc
 
 
 def aggregate(chunk_probs):

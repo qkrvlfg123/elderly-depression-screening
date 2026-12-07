@@ -52,21 +52,10 @@ REPRO_DIR = os.path.join(C.PRED_DIR, "repro")
 
 
 # ── 당시 학습 코드 (run.T.py) ───────────────────────────────────────
-def sent_chunks(t, cc, mc):
-    ss = [p.strip() for p in re.split(r"(?<=[.!?])\s*", str(t)) if p.strip()]
-    ch, cur = [], ""
-    for s in ss:
-        if len(cur) + len(s) + 1 > cc and cur: ch.append(cur); cur = s
-        else: cur = (cur + " " + s).strip()
-        if len(ch) >= mc: break
-    if cur and len(ch) < mc: ch.append(cur)
-    return [c for c in ch if len(c) > 20]
-
-
 def mkrows(dframe, cc, mc):
     R = []
     for _, r in dframe.iterrows():
-        for c in sent_chunks(r["text"], cc, mc): R.append((r["speaker_id"], c, r["score"]))
+        for c in C.chunk_text_train_legacy(r["text"], cc, mc): R.append((r["speaker_id"], c, r["score"]))
     return R
 
 
@@ -75,7 +64,7 @@ class DS(Dataset):
     def __len__(self): return len(self.R)
     def __getitem__(self, i):
         sid, txt, sc = self.R[i]
-        e = self.tok(txt, truncation=True, max_length=self.ln, padding="max_length", return_tensors="pt")
+        e = C.encode_chunks(self.tok, txt, self.ln)
         return {"input_ids": e["input_ids"].squeeze(0), "attention_mask": e["attention_mask"].squeeze(0),
                 "label": torch.tensor(1.0 if sc >= CUT else 0.0), "idx": i}
 
