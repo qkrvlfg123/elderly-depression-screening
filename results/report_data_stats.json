@@ -1,0 +1,271 @@
+{
+  "n_speakers": 5819,
+  "n_positive": 1354,
+  "n_test": 1164,
+  "phq_gad_spearman": 0.6659,
+  "phq_gad_p": 0.0,
+  "covariates": [
+    {
+      "name": "연령",
+      "pointbiserial": 0.0596,
+      "ci95": [
+        0.0339,
+        0.0852
+      ],
+      "spearman": 0.0673,
+      "mannwhitney_p": 2.8135398091345245e-07,
+      "rank_biserial": 0.0909,
+      "median_pos": 64.0,
+      "median_neg": 63.0
+    },
+    {
+      "name": "글자 수",
+      "pointbiserial": 0.0207,
+      "ci95": [
+        -0.005,
+        0.0464
+      ],
+      "spearman": 0.0171,
+      "mannwhitney_p": 0.19149085248611009,
+      "rank_biserial": 0.0234,
+      "median_pos": 12111.5,
+      "median_neg": 11767.0
+    },
+    {
+      "name": "키워드 수",
+      "pointbiserial": 0.0359,
+      "ci95": [
+        0.0102,
+        0.0615
+      ],
+      "spearman": 0.0404,
+      "mannwhitney_p": 0.0020784392730305427,
+      "rank_biserial": 0.0551,
+      "median_pos": 17.0,
+      "median_neg": 17.0
+    },
+    {
+      "name": "교육 연수",
+      "pointbiserial": -0.0119,
+      "ci95": [
+        -0.0376,
+        0.0138
+      ],
+      "spearman": -0.0073,
+      "mannwhitney_p": 0.5761561233881298,
+      "rank_biserial": -0.0096,
+      "median_pos": 8.0,
+      "median_neg": 7.0
+    }
+  ],
+  "categorical": [
+    {
+      "name": "성별",
+      "chi2": 10.177,
+      "p": 0.0014217230274855685,
+      "cramers_v": 0.0418
+    },
+    {
+      "name": "학력 구간",
+      "chi2": 27.777,
+      "p": 4.046067401616917e-06,
+      "cramers_v": 0.0691
+    }
+  ],
+  "vif": {
+    "연령": 1.009,
+    "교육": 1.002,
+    "키워드": 1.334,
+    "글자수": 1.333,
+    "불안": 1.003
+  },
+  "split_homogeneity": {
+    "label_p": 0.33828989119540165,
+    "sex_p": 0.5065484882077058,
+    "continuous": [
+      {
+        "name": "연령",
+        "median_test": 63.0,
+        "median_train": 63.0,
+        "p": 0.9398486078460968
+      },
+      {
+        "name": "글자 수",
+        "median_test": 11483.0,
+        "median_train": 11886.0,
+        "p": 0.45168230062611925
+      },
+      {
+        "name": "키워드 수",
+        "median_test": 17.0,
+        "median_train": 17.0,
+        "p": 0.6984715253105189
+      },
+      {
+        "name": "교육 연수",
+        "median_test": 7.0,
+        "median_train": 7.0,
+        "p": 0.9687919389018037
+      }
+    ]
+  },
+  "auc_char_tfidf": 0.6229,
+  "auc_word_tfidf": 0.621,
+  "shap_max_abs_diff_vs_library": 0.007209,
+  "shap_top": [
+    {
+      "feature": "그래",
+      "mean_abs_shap": 0.05648,
+      "coef": 1.4878
+    },
+    {
+      "feature": "내가",
+      "mean_abs_shap": 0.05561,
+      "coef": 0.9014
+    },
+    {
+      "feature": "제가",
+      "mean_abs_shap": 0.05403,
+      "coef": 1.0203
+    },
+    {
+      "feature": "우리",
+      "mean_abs_shap": 0.04875,
+      "coef": -0.889
+    },
+    {
+      "feature": "그렇게",
+      "mean_abs_shap": 0.02932,
+      "coef": -1.0242
+    },
+    {
+      "feature": "진짜",
+      "mean_abs_shap": 0.02884,
+      "coef": -1.179
+    },
+    {
+      "feature": "그래서",
+      "mean_abs_shap": 0.02673,
+      "coef": -0.5621
+    },
+    {
+      "feature": "나는",
+      "mean_abs_shap": 0.02623,
+      "coef": 1.0788
+    },
+    {
+      "feature": "이렇게",
+      "mean_abs_shap": 0.02613,
+      "coef": 0.4727
+    },
+    {
+      "feature": "되게",
+      "mean_abs_shap": 0.02502,
+      "coef": -1.0276
+    },
+    {
+      "feature": "그냥",
+      "mean_abs_shap": 0.02488,
+      "coef": 0.548
+    },
+    {
+      "feature": "이런",
+      "mean_abs_shap": 0.02339,
+      "coef": 0.915
+    },
+    {
+      "feature": "거야",
+      "mean_abs_shap": 0.02307,
+      "coef": -0.9439
+    },
+    {
+      "feature": "지금",
+      "mean_abs_shap": 0.02102,
+      "coef": 1.011
+    },
+    {
+      "feature": "그때",
+      "mean_abs_shap": 0.02091,
+      "coef": -0.8548
+    },
+    {
+      "feature": "근데",
+      "mean_abs_shap": 0.0191,
+      "coef": 0.5109
+    },
+    {
+      "feature": "그래도",
+      "mean_abs_shap": 0.01797,
+      "coef": 1.2846
+    },
+    {
+      "feature": "거지",
+      "mean_abs_shap": 0.01605,
+      "coef": -1.3393
+    },
+    {
+      "feature": "어떤",
+      "mean_abs_shap": 0.01597,
+      "coef": -1.1045
+    },
+    {
+      "feature": "기억이",
+      "mean_abs_shap": 0.01596,
+      "coef": -1.0499
+    }
+  ],
+  "auc_ensemble": 0.6613,
+  "average_precision": {
+    "4모델 앙상블": 0.3459,
+    "TF-IDF (char)": 0.3268,
+    "TF-IDF (word)": 0.3283,
+    "인구학": 0.2888
+  },
+  "cv5_tfidf": [
+    0.598,
+    0.6009,
+    0.5783,
+    0.62,
+    0.6408
+  ],
+  "cv5_demo": [
+    0.5307,
+    0.5476,
+    0.5402,
+    0.5599,
+    0.5551
+  ],
+  "learning_curve": {
+    "sizes": [
+      698,
+      1489,
+      2280,
+      3072,
+      3863,
+      4655
+    ],
+    "train": [
+      0.9917,
+      0.988,
+      0.9836,
+      0.9835,
+      0.9814,
+      0.976
+    ],
+    "test": [
+      0.5641,
+      0.584,
+      0.603,
+      0.6099,
+      0.6122,
+      0.621
+    ]
+  },
+  "permutation": {
+    "n": 2000,
+    "null_mean": 0.4999,
+    "null_max": 0.5786,
+    "observed": 0.6613,
+    "p_value": 0.0004997501249375312
+  }
+}
