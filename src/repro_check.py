@@ -211,8 +211,8 @@ def main():
         lines = [
             "# 재실행 일치 확인 결과", "",
             f"확인 날짜 {date.today().isoformat()}. 생성 도구 `src/repro_check.py`.", "",
-            "같은 입력으로 두 번 실행해 산출을 비교한 기록. 두 번째 실행은 조건을 하나 바꿈 — "
-            "`PYTHONHASHSEED` 를 다른 값으로 두고 출력 폴더 경로도 다르게 둠.", "",
+            "같은 입력으로 두 번 실행해 산출을 비교한 기록이다. 두 번째 실행은 조건을 하나 "
+            "바꿔, `PYTHONHASHSEED` 를 다른 값으로 두고 출력 폴더 경로도 다르게 둔다.", "",
             "## 환경", "", "| 항목 | 값 |", "| --- | --- |",
             *[f"| {k} | {x} |" for k, x in v.items()], "",
             "## 비교 결과", "", *[f"- {line}" for line in report], "",
@@ -222,9 +222,9 @@ def main():
         lines += [
             "## 덮지 못한 범위", "",
             "- 4모델 학습(`02_train_final.py`)은 GPU 로 모델당 1~7시간이고 가중치를 저장소에 "
-            "올리지 않아 비교 대상이 아님. 학습 당시 torch·transformers 버전 기록도 남아 있지 않음.",
-            "- 문장 분리(`01_preprocess_kssds.py`)는 KSSDS 가 별도 환경을 요구해 넣지 않음.",
-            "- 그림 파일(PNG)은 생성 시각이 바이트에 섞여 재실행마다 달라지므로 비교하지 않음.",
+            "올리지 않아 비교 대상이 아니다. 학습 당시 torch·transformers 버전 기록도 남아 있지 않다.",
+            "- 문장 분리(`01_preprocess_kssds.py`)는 KSSDS 가 별도 환경을 요구해 넣지 않는다.",
+            "- 그림 파일(PNG)은 생성 시각이 바이트에 섞여 재실행마다 달라지므로 비교하지 않는다.",
             "",
         ]
         md.write_text("\n".join(lines), encoding="utf-8")
