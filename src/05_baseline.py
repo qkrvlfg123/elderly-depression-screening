@@ -2,7 +2,7 @@
 """
 05. 기준 모델(baseline) 비교와 교차검증
 
-트랜스포머 앙상블의 AUROC를 해석하기 위한 비교 기준으로, 가벼운 기준 모델 두 개를 화자 단위로 평가한다.
+트랜스포머 앙상블의 AUROC를 해석하기 위한 비교 기준으로, 가벼운 기준 모델 두 개를 화자 단위로 평가합니다.
 
   (A) 인구학 변수만 : 나이·성별·교육 → 로지스틱 회귀
   (B) 텍스트 TF-IDF : 구술 텍스트의 글자 2~3-gram TF-IDF → 로지스틱 회귀
@@ -11,7 +11,7 @@
      → 03이 저장한 최종본 예측(results/preds/final_serving_full.csv)이 있으면 같은 화자로 짝지어 비교
   2) 전체 화자 5-fold 교차검증 (fold마다 벡터화와 모델을 처음부터 다시 학습)
 
-설정은 하나로 고정했고 test를 보고 고른 값이 없다 (하이퍼파라미터 탐색 없음).
+설정은 하나로 고정했고 test를 보고 고른 값이 없습니다 (하이퍼파라미터 탐색 없음).
 
 [실행] python src/05_baseline.py --csv speakers_clean_kssds.csv
 """
@@ -38,7 +38,7 @@ FINAL_PRED = os.path.join(C.PRED_DIR, "final_serving_full.csv")
 
 
 def demographics(df):
-    """나이·성별·교육을 숫자 행렬로. 값이 숫자가 아니면 범주 코드로 바꾼다."""
+    """나이·성별·교육을 숫자 행렬로. 값이 숫자가 아니면 범주 코드로 바꿉니다."""
     cols = []
     for name in ("age", "sex", "edu"):
         raw = df[name].astype(str)

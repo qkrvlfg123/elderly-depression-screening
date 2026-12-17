@@ -3,7 +3,7 @@
 실행:  python src/check_report_numbers.py      (데이터·모델 가중치·네트워크 불필요)
 
 학습·평가 스크립트(`src/0*.py`)는 AI-Hub 원본과 모델 가중치가 있어야 돌아가고, 둘 다
-저장소에 넣지 않는다. 그래서 데이터 없이 확인할 수 있는 것만 여기서 본다.
+저장소에 넣지 않습니다. 그래서 데이터 없이 확인할 수 있는 것만 여기서 봅니다.
 
 검사 묶음
 1. 내부 재계산   제외 전후 화자 수, 양성률, 점수 분포 합, 혼동행렬에서 재현율·정밀도·
@@ -12,12 +12,12 @@
 2. 파일 간 교차   앙상블·TF-IDF·인구학 모델의 AUROC 가 세 결과 파일에서 같은지
 3. 문서 대조     README 본문과 핵심 수치 표, 최종 4모델 표의 숫자
 
-항목 수는 320 개다(2026-12-07 확인). 검사를 더하면 이 숫자도 README 부록 B 와 CI 단계 이름에서 함께 고친다.
+항목 수는 320 개입니다(2026-12-07 확인). 검사를 더하면 이 숫자도 README 부록 B 와 CI 단계 이름에서 함께 고칩니다.
 
-부트스트랩 신뢰구간은 파일마다 난수를 따로 뽑아 몬테카를로 오차가 남는다(관측 최대 차이
-0.003). 파일 간 비교는 점추정 0.002, 신뢰구간 0.01 폭 안에서 같다고 본다.
+부트스트랩 신뢰구간은 파일마다 난수를 따로 뽑아 몬테카를로 오차가 남습니다(관측 최대 차이
+0.003). 파일 간 비교는 점추정 0.002, 신뢰구간 0.01 폭 안에서 같다고 봅니다.
 
-종료 코드 0 이면 전부 일치, 1 이면 어긋난 항목을 출력한다.
+종료 코드 0 이면 전부 일치, 1 이면 어긋난 항목을 출력합니다.
 """
 from pathlib import Path
 import json
@@ -41,7 +41,7 @@ def ok(cond, msg):
 
 
 def num(text):
-    """숫자 또는 '1,164' '15.6%' 같은 표기에서 값을 꺼낸다. 지수 표기(1e-06)도 그대로 읽는다."""
+    """숫자 또는 '1,164' '15.6%' 같은 표기에서 값을 꺼냅니다. 지수 표기(1e-06)도 그대로 읽습니다."""
     s = str(text)
     try:
         return float(s)
@@ -61,11 +61,11 @@ def load(rel):
 def check_ci(label, point, ci):
     lo, hi = ci
     ok(num(lo) <= num(point) <= num(hi),
-       f"{label}: 신뢰구간 {lo}~{hi} 이 점추정 {point} 을 감싸지 않는다")
+       f"{label}: 신뢰구간 {lo}~{hi} 이 점추정 {point} 을 감싸지 않습니다")
 
 
 def check_confusion(label, block, n_total, n_pos):
-    """혼동행렬 네 칸에서 재현율·정밀도·특이도·표시율을 다시 계산한다."""
+    """혼동행렬 네 칸에서 재현율·정밀도·특이도·표시율을 다시 계산합니다."""
     tp, fp, fn, tn = (block[k] for k in ("tp", "fp", "fn", "tn"))
     ok(tp + fn == n_pos, f"{label}: 위험군 {tp}+{fn} != {n_pos}")
     ok(tp + fp + fn + tn == n_total, f"{label}: 합 {tp + fp + fn + tn} != 평가 화자 {n_total}")
@@ -101,21 +101,21 @@ def main():
     ok(sum(counts.values()) == dc["n_speakers"],
        f"점수 분포 합 {sum(counts.values())} != 화자 수 {dc['n_speakers']}")
     ok(sum(v for k, v in counts.items() if k >= 2) == dc["n_positive"],
-       "2점 이상 인원이 위험군 수와 다르다")
+       "2점 이상 인원이 위험군 수와 다릅니다")
     for i, cut in enumerate((1, 2, 3)):
         share = sum(v for k, v in counts.items() if k >= cut) / dc["n_speakers"]
         ok(near(dc["share_ge1_ge2_ge3"][i], share, 0.0015),
            f"{cut}점 이상 비율 {dc['share_ge1_ge2_ge3'][i]} != 재계산 {share:.4f}")
-    ok(sum(dc["sex_counts"].values()) == dc["n_speakers"], "성별 인원 합이 화자 수와 다르다")
+    ok(sum(dc["sex_counts"].values()) == dc["n_speakers"], "성별 인원 합이 화자 수와 다릅니다")
     ok(near(dc["chars_mean"], dc["chars_total"] / dc["n_speakers"], 1.0),
        f"평균 글자 수 {dc['chars_mean']} != 총합/화자 수")
-    ok(dc["duplicate_speaker_id"] == 0 and dc["duplicate_text"] == 0, "중복 화자·중복 텍스트가 있다")
+    ok(dc["duplicate_speaker_id"] == 0 and dc["duplicate_text"] == 0, "중복 화자·중복 텍스트가 있습니다")
     ok(sts["n_train"] + sts["n_test"] == dc["n_speakers"],
        f"분할 합 {sts['n_train']}+{sts['n_test']} != 화자 수 {dc['n_speakers']}")
     ok(sum(v["n"] for v in stats["label_vs_covariates"]["성별"]["groups"].values()) == dc["n_speakers"],
-       "성별 소집단 인원 합이 화자 수와 다르다")
+       "성별 소집단 인원 합이 화자 수와 다릅니다")
     ok(sum(v["n"] for v in stats["label_vs_covariates"]["나이"]["groups"].values()) == dc["n_speakers"],
-       "나이 소집단 인원 합이 화자 수와 다르다")
+       "나이 소집단 인원 합이 화자 수와 다릅니다")
 
     pos_by_label = {"PHQ2>=2": n_pos, "PHQ2>=3": None}
     for inp, block in serving["inputs"].items():
@@ -130,20 +130,20 @@ def main():
                 for k, ci in b[grade]["ci"].items():
                     check_ci(f"서빙 {inp}자 {label} {grade} {k}", b[grade][k], ci)
             ok(num(b["watch"]["flagged_rate"]) >= num(b["refer"]["flagged_rate"]),
-               f"서빙 {inp}자 {label}: 관찰 표시율이 상담 표시율보다 낮다")
+               f"서빙 {inp}자 {label}: 관찰 표시율이 상담 표시율보다 낮습니다")
 
     prev = None
     for row in stats["thresholds"]["raw_threshold_table"]:
         check_confusion(f"임계값 {row['threshold']}", row, n_test, n_pos)
         if prev is not None:
             ok(num(row["recall"]) <= num(prev["recall"]) + 1e-9,
-               f"임계값 {row['threshold']}: 재현율이 앞 임계값보다 높다")
+               f"임계값 {row['threshold']}: 재현율이 앞 임계값보다 높습니다")
             ok(num(row["specificity"]) >= num(prev["specificity"]) - 1e-9,
-               f"임계값 {row['threshold']}: 특이도가 앞 임계값보다 낮다")
+               f"임계값 {row['threshold']}: 특이도가 앞 임계값보다 낮습니다")
         prev = row
 
     cal = stats["calibration"]
-    ok(cal["bins_mean_score"] == sorted(cal["bins_mean_score"]), "보정 구간의 평균 점수가 단조 증가가 아니다")
+    ok(cal["bins_mean_score"] == sorted(cal["bins_mean_score"]), "보정 구간의 평균 점수가 단조 증가가 아닙니다")
     ok(near(cal["brier_constant_base_rate"], cal["observed_rate"] * (1 - cal["observed_rate"]), 0.002),
        f"기준선 Brier {cal['brier_constant_base_rate']} != p(1-p) "
        f"{cal['observed_rate'] * (1 - cal['observed_rate']):.4f}")
@@ -157,23 +157,23 @@ def main():
             ok(sum(v["n"] for v in part) == n_test,
                f"{prefix} 소집단 인원 합 {sum(v['n'] for v in part)} != 평가 화자 {n_test}")
             ok(sum(v["n_positive"] for v in part) == n_pos,
-               f"{prefix} 소집단 위험군 합이 전체 위험군과 다르다")
+               f"{prefix} 소집단 위험군 합이 전체 위험군과 다릅니다")
 
     perm = sts["permutation_test_ensemble"]
     floor = 1 / (stats["n_perm"] + 1)
     p_val = perm.get("p_value", perm.get("p"))
     ok(num(p_val) >= floor - 1e-9,
-       f"순열검정 p {p_val} 가 도달 가능한 최소값 {floor:.5f} 보다 작다")
+       f"순열검정 p {p_val} 가 도달 가능한 최소값 {floor:.5f} 보다 작습니다")
 
-    # 5겹 교차검증: 폴드별 값에서 평균·표준편차를 다시 계산한다.
-    # 역방향 시험(src/report_selftest.py E21)에서 이 블록을 아무도 보지 않는 것이 드러나 추가했다.
+    # 5겹 교차검증: 폴드별 값에서 평균·표준편차를 다시 계산합니다.
+    # 역방향 시험(src/report_selftest.py E21)에서 이 블록을 아무도 보지 않는 것이 드러나 추가했습니다.
     for name, cv in base["cross_validation"].items():
         if not isinstance(cv, dict) or "per_fold" not in cv:
             continue
         folds = cv["per_fold"]
         ok(len(folds) == base["cross_validation"]["folds"] if isinstance(
             base["cross_validation"].get("folds"), int) else True,
-           f"{name}: 폴드 수 {len(folds)} 가 선언된 수와 다르다")
+           f"{name}: 폴드 수 {len(folds)} 가 선언된 수와 다릅니다")
         mean = sum(folds) / len(folds)
         var = sum((x - mean) ** 2 for x in folds) / len(folds)
         ok(near(cv["mean"], mean, 0.0015), f"{name}: 교차검증 평균 {cv['mean']} != 재계산 {mean:.4f}")
@@ -184,9 +184,9 @@ def main():
 
     agr = stats["member_agreement_retrained_ep5"]
     m = agr["spearman"]
-    ok(all(near(m[i][i], 1.0, 1e-9) for i in range(len(m))), "상관 행렬의 대각이 1 이 아니다")
+    ok(all(near(m[i][i], 1.0, 1e-9) for i in range(len(m))), "상관 행렬의 대각이 1 이 아닙니다")
     ok(all(near(m[i][j], m[j][i], 1e-9) for i in range(len(m)) for j in range(len(m))),
-       "상관 행렬이 대칭이 아니다")
+       "상관 행렬이 대칭이 아닙니다")
     ok(agr["n"] == n_test, f"모델 일치도의 화자 수 {agr['n']} != 평가 화자 {n_test}")
 
     for name, per_epoch in repro["per_epoch_test_auroc"].items():
@@ -210,25 +210,25 @@ def main():
         ok(near(a, b, PT_TOL), f"{label}: 파일 간 점추정 차이 {abs(num(a) - num(b)):.4f} > {PT_TOL}")
     for i, side in enumerate(("하한", "상한")):
         ok(near(full["auroc_ci"][i], sts["4모델 앙상블 (전체 텍스트)"]["ci95"][i], CI_TOL),
-           f"앙상블 신뢰구간 {side}: 파일 간 차이가 {CI_TOL} 를 넘는다")
+           f"앙상블 신뢰구간 {side}: 파일 간 차이가 {CI_TOL} 를 넘습니다")
         ok(near(full["auroc_ci"][i], base["same_test_speakers"]["final_ensemble"]["ci95"][i], CI_TOL),
-           f"앙상블 신뢰구간 {side}(baseline_cv): 파일 간 차이가 {CI_TOL} 를 넘는다")
+           f"앙상블 신뢰구간 {side}(baseline_cv): 파일 간 차이가 {CI_TOL} 를 넘습니다")
     ok(base["same_test_speakers"]["n_test"] == n_test
        and base["same_test_speakers"]["n_test_positive"] == n_pos,
-       "baseline_cv.json 의 평가 화자 구성이 report_stats.json 과 다르다")
-    ok(base["n_speakers"] == dc["n_speakers"], "baseline_cv.json 의 화자 수가 다르다")
+       "baseline_cv.json 의 평가 화자 구성이 report_stats.json 과 다릅니다")
+    ok(base["n_speakers"] == dc["n_speakers"], "baseline_cv.json 의 화자 수가 다릅니다")
     diff = base["same_test_speakers"]["final_minus_tfidf"]["diff"]
     ok(near(diff, num(base["same_test_speakers"]["final_ensemble"]["auroc"])
             - num(base["same_test_speakers"]["baseline_tfidf"]["auroc"]), 0.0015),
-       f"앙상블 - TF-IDF 차이 {diff} 가 두 AUROC 의 차와 다르다")
+       f"앙상블 - TF-IDF 차이 {diff} 가 두 AUROC 의 차와 다릅니다")
     ok(set(serving["ensemble"]["members"]) == set(repro["per_epoch_test_auroc"]),
-       "배포 앙상블 구성원이 재학습 기록과 다르다")
+       "배포 앙상블 구성원이 재학습 기록과 다릅니다")
 
     # ── 3. 문서 대조 ────────────────────────────────────────────────
-    # 숫자가 "어딘가에 있는지" 가 아니라, 그 문장이 걸리는 모든 자리에서 같은지를 본다.
+    # 숫자가 "어딘가에 있는지" 가 아니라, 그 문장이 걸리는 모든 자리에서 같은지를 봅니다.
     def every(pattern, wants, tol, label):
         hits = re.findall(pattern, readme)
-        ok(bool(hits), f"README 에서 {label} 문장을 찾지 못했다")
+        ok(bool(hits), f"README 에서 {label} 문장을 찾지 못했습니다")
         for hit in hits:
             got = hit if isinstance(hit, tuple) else (hit,)
             for g, w in zip(got, wants):
@@ -278,7 +278,7 @@ def main():
           "절단점 2점·3점 AUROC")
 
     # 6.4 배포 등급별 결과 표. 이 표의 18개 값은 JSON 안에서만 검사하고 README 와는
-    # 대조하지 않아, README 쪽이 틀어져도 아무 검사가 잡지 못했다. 2026-12-06 에 넣었다.
+    # 대조하지 않아, README 쪽이 틀어져도 아무 검사가 잡지 못했습니다. 2026-12-06 에 넣었습니다.
     for inp_label, key in (("전체 텍스트", "full"), (r"앞 800자 \(답변 1개\)", "800")):
         blk = serving["inputs"][key]["PHQ2>=2"]
         gr, rf, wt = blk["grade_rate"], blk["refer"], blk["watch"]
@@ -290,7 +290,7 @@ def main():
                wt["recall"], wt["precision"], num(wt["flagged_rate"]) * 100],
               0.06, f"배포 등급별 결과 표({key})")
 
-    # 등급별 실제 위험군 비율 표. 안정·관찰은 JSON 에 따로 없고 tp/fp 에서 유도된다.
+    # 등급별 실제 위험군 비율 표. 안정·관찰은 JSON 에 따로 없고 tp/fp 에서 유도됩니다.
     #   관찰(노랑만) = (watch.tp − refer.tp) / (watch 표시수 − refer 표시수)
     #   안정(초록)   = (위험군 − watch.tp) / (전체 − watch 표시수)
     grade_rates = {}
@@ -310,19 +310,19 @@ def main():
 
     # 최종 4모델 표(배포 가중치 열)
     members = serving["inputs"]["full"]["members_auroc"]
-    # 모델 이름으로 시작하는 표가 여러 개(에폭별 AUROC 등) 있어, '최종 4모델' 절만 잘라 본다.
+    # 모델 이름으로 시작하는 표가 여러 개(에폭별 AUROC 등) 있어, '최종 4모델' 절만 잘라 봅니다.
     sect = readme.split("**최종 4모델**", 1)
-    ok(len(sect) == 2, "README 에서 '최종 4모델' 절을 찾지 못했다")
+    ok(len(sect) == 2, "README 에서 '최종 4모델' 절을 찾지 못했습니다")
     block = sect[1].split("시연에서는", 1)[0] if len(sect) == 2 else ""
     rows = re.findall(r"^\| (KoBigBird_1234_f|KLUE-RoBERTa_888|KoBigBird_2222_f|KLUE-BERT_42) \| "
                       r"[\d.]+ \| ([\d.]+) \|", block, re.M)
-    ok(len(rows) == len(members), f"README 최종 4모델 표에서 {len(members)}줄을 찾지 못했다 ({len(rows)}줄)")
+    ok(len(rows) == len(members), f"README 최종 4모델 표에서 {len(members)}줄을 찾지 못했습니다 ({len(rows)}줄)")
     for name, auc in rows:
         ok(near(auc, members[name], 0.0015),
            f"최종 4모델 표 {name}: README {auc} != 결과 {members[name]:.4f}")
     avg = re.findall(r"^\| \*{0,2}4모델 평균\*{0,2} \| \*{0,2}[\d.]+\*{0,2} \| "
                      r"\*{0,2}([\d.]+)\*{0,2} \|", block, re.M)
-    ok(len(avg) == 1, f"'최종 4모델' 절에서 평균 줄을 찾지 못했다 ({len(avg)}줄)")
+    ok(len(avg) == 1, f"'최종 4모델' 절에서 평균 줄을 찾지 못했습니다 ({len(avg)}줄)")
     for v in avg:
         ok(near(v, full["auroc"], 0.0015),
            f"최종 4모델 표의 평균: README {v} != 결과 {full['auroc']:.4f}")

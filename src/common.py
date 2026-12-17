@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 """
-공통 모듈. 학습(02)·평가(03)·서빙(04)·기준 모델(05)이 같은 처리와 지표를 쓰도록 한 곳에 모은다.
+공통 모듈. 학습(02)·평가(03)·서빙(04)·기준 모델(05)이 같은 처리와 지표를 쓰도록 한 곳에 모읍니다.
 
-전처리를 파일마다 따로 적으면 한 곳만 빠져도 조용히 어긋난다. 실제로 발표 최종본 서버는
-패딩 인자를 빠뜨렸고, 그 탓에 KoBigBird가 학습 때와 다른 어텐션 경로로 돌았다. 그래서
+전처리를 파일마다 따로 적으면 한 곳만 빠져도 조용히 어긋납니다. 실제로 발표 최종본 서버는
+패딩 인자를 빠뜨렸고, 그 탓에 KoBigBird가 학습 때와 다른 어텐션 경로로 돌았습니다. 그래서
 토크나이저 호출과 청킹은 전부 여기에 두고, src/check_preprocess_shared.py 가 다른 파일에서
-직접 호출하는 곳이 생기지 않았는지 검사한다.
+직접 호출하는 곳이 생기지 않았는지 검사합니다.
 
   - chunk_text / aggregate : 텍스트 청킹과 화자 단위 집계 (평가·서빙 공통)
-  - chunk_text_train_legacy : 학습(02)이 쓴 청킹. chunk_text 와 다르다(아래 주석 참고)
+  - chunk_text_train_legacy : 학습(02)이 쓴 청킹. chunk_text 와 다릅니다(아래 주석 참고)
   - encode_chunks : 토크나이저 호출 (학습·평가·서빙 공통)
   - load_speakers / final_test_ids : 데이터 로드와 화자 단위 8:2 분할의 test 화자
   - screening_metrics / bootstrap_ci / log_experiment : 평가 지표와 기록
@@ -35,8 +35,8 @@ EXCLUDE_SPEAKERS = {"20002", "20046", "20816", "20898"}
 
 
 def chunk_text(text, chunk_chars, max_chunks):
-    """문장 경계(. ! ?)를 유지하며 앞에서부터 chunk_chars 이하 청크를 최대 max_chunks개 만든다.
-    문장부호 없이 긴 구간은 chunk_chars 단위로 자른다."""
+    """문장 경계(. ! ?)를 유지하며 앞에서부터 chunk_chars 이하 청크를 최대 max_chunks개 만듭니다.
+    문장부호 없이 긴 구간은 chunk_chars 단위로 자릅니다."""
     # 앞에서부터 최대 chunk_chars*max_chunks 자만 쓰므로, 그 2배까지만 처리 (긴 입력 대비).
     # 학습 데이터 전체에서 자르기 전과 결과가 같음을 확인함.
     text = str(text)[: 2 * chunk_chars * max_chunks]
@@ -65,16 +65,16 @@ def chunk_text(text, chunk_chars, max_chunks):
 
 
 def chunk_text_train_legacy(text, chunk_chars, max_chunks):
-    """학습(02)이 쓴 청킹. chunk_text 와 분할 규칙이 같지 않으므로 이름을 나눠 둔다.
+    """학습(02)이 쓴 청킹. chunk_text 와 분할 규칙이 같지 않으므로 이름을 나눠 둡니다.
 
     chunk_text 에는 `while len(s) > chunk_chars` 로 긴 문장을 상한 단위로 쪼개는 줄이 있고
-    이 함수에는 없다. 그래서 문장부호가 없는 입력에서는 이 함수가 상한을 넘는 한 덩어리를
-    만들고 토크나이저가 뒤를 잘라낸다. 문장부호가 있는 정상 텍스트에서는 거의 같다
+    이 함수에는 없습니다. 그래서 문장부호가 없는 입력에서는 이 함수가 상한을 넘는 한 덩어리를
+    만들고 토크나이저가 뒤를 잘라냅니다. 문장부호가 있는 정상 텍스트에서는 거의 같습니다
     (speakers.csv 앞 1,500명 기준 KoBigBird 설정 0.0%, KLUE 설정 0.9% 가 다름).
-    차이는 src/check_preprocess_shared.py 가 합성 입력으로 고정해 둔다.
+    차이는 src/check_preprocess_shared.py 가 합성 입력으로 고정해 둡니다.
 
-    배포 모델은 이 함수로 만든 청크로 학습됐다. 두 함수를 합치려면 재학습이 필요하므로
-    지금은 합치지 않고, 서로 다르다는 사실을 코드와 검사에 남긴다.
+    배포 모델은 이 함수로 만든 청크로 학습됐습니다. 두 함수를 합치려면 재학습이 필요하므로
+    지금은 합치지 않고, 서로 다르다는 사실을 코드와 검사에 남깁니다.
     """
     ss = [p.strip() for p in re.split(r"(?<=[.!?])\s*", str(text)) if p.strip()]
     ch, cur = [], ""
@@ -89,10 +89,10 @@ def chunk_text_train_legacy(text, chunk_chars, max_chunks):
 def encode_chunks(tok, texts, max_len, device=None):
     """학습·평가·서빙이 공통으로 쓰는 토크나이저 호출.
 
-    max_length 까지 패딩하는 것이 핵심이다. KoBigBird는 입력 길이에 따라 어텐션 방식이
+    max_length 까지 패딩하는 것이 핵심입니다. KoBigBird는 입력 길이에 따라 어텐션 방식이
     바뀌므로(block_size 64 · num_random_blocks 3 이면 704토큰 이하에서 original_full 로
-    전환), 패딩을 빼면 학습 때와 다른 연산을 한다. 인자를 한 곳에 두어 그 일이 다시
-    일어나지 않게 한다.
+    전환), 패딩을 빼면 학습 때와 다른 연산을 합니다. 인자를 한 곳에 두어 그 일이 다시
+    일어나지 않게 합니다.
     """
     enc = tok(texts, truncation=True, max_length=max_len,
               padding="max_length", return_tensors="pt")

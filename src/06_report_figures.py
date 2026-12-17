@@ -2,8 +2,8 @@
 """
 06. 보고서용 데이터 점검 · 신뢰성 통계 · 그림
 
-README(보고서)의 표와 그림 중 results/ 의 다른 JSON에 없는 것을 만든다. 모델을 다시 학습하지 않는다.
-입력은 화자 CSV와, 02 · 03이 저장한 화자별 예측(results/preds/, 저장소에는 올리지 않음)이다.
+README(보고서)의 표와 그림 중 results/ 의 다른 JSON에 없는 것을 만듭니다. 모델을 다시 학습하지 않습니다.
+입력은 화자 CSV와, 02 · 03이 저장한 화자별 예측(results/preds/, 저장소에는 올리지 않음)입니다.
 
   1) 데이터 점검   : 결측 · 중복 · 라벨 분포 · 텍스트 길이 · 인구학 변수와 라벨의 관계
   2) 입력 범위     : 모델이 읽는 글자 수가 구술 전체에서 차지하는 비율
@@ -11,10 +11,10 @@ README(보고서)의 표와 그림 중 results/ 의 다른 JSON에 없는 것을
   4) 신뢰성        : 부트스트랩 신뢰구간 · 순열검정 · 짝지은 차이 · 하위집단 · 보정곡선 · 모델 간 일치도
   5) 임계값        : 원점수 임계값별 재현율 · 특이도 · 정밀도 · 표시 비율, 배포 등급별 실제 위험군 비율
 
-난수는 SEED로 고정한다. 같은 입력이면 같은 JSON이 나온다.
+난수는 SEED로 고정합니다. 같은 입력이면 같은 JSON이 나옵니다.
 
 [실행] python src/06_report_figures.py --csv speakers.csv
-       (문장 분리 전 CSV도 가능. 이 스크립트는 문장 분리 결과를 쓰지 않는다)
+       (문장 분리 전 CSV도 가능. 이 스크립트는 문장 분리 결과를 쓰지 않습니다)
 """
 import os
 import sys
@@ -48,7 +48,8 @@ RAW_REFER = CAL_MIN + T_REFER * (CAL_MAX - CAL_MIN)          # 0.640
 C1, C2, C3, C4, C5 = "#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"
 INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 plt.rcParams.update({
-    "font.family": "Malgun Gothic",   # Windows 기본 한글 글꼴. 다른 OS에서는 설치된 한글 글꼴 이름으로 바꿀 것
+    "font.family": ["Malgun Gothic", "AppleGothic", "NanumGothic",
+                    "Noto Sans CJK KR", "DejaVu Sans"],   # Windows 기본 한글 글꼴. 다른 OS에서는 설치된 한글 글꼴 이름으로 바꿀 것
     "axes.unicode_minus": False, "figure.dpi": 200, "savefig.dpi": 200, "savefig.bbox": "tight",
     "axes.edgecolor": AXIS, "axes.labelcolor": INK2, "axes.titlecolor": INK,
     "axes.titlesize": 11, "axes.titleweight": "bold", "axes.titlelocation": "left",
@@ -83,7 +84,7 @@ def read_pred(path, col):
 
 
 def env_versions():
-    """결과를 만든 환경. report_stats.json 에 같이 싣는다."""
+    """결과를 만든 환경. report_stats.json 에 같이 싣습니다."""
     import sys as _sys
     out = {"python": _sys.version.split()[0]}
     for mod in ("numpy", "pandas", "sklearn", "scipy"):
@@ -102,13 +103,13 @@ def main():
     ap.add_argument("--out", default=os.path.join(C.RESULTS, "report_stats.json"))
     args = ap.parse_args()
     # 콘솔 기본 인코딩이 cp949 인 환경(윈도)에서 출력에 섞인 수학 기호(−, U+2212)로
-    # 죽는 일이 있었다. 호출하는 쪽이 PYTHONIOENCODING 을 주지 않아도 되게 여기서 고정한다.
+    # 죽는 일이 있었습니다. 호출하는 쪽이 PYTHONIOENCODING 을 주지 않아도 되게 여기서 고정합니다.
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     os.makedirs(args.fig_dir, exist_ok=True)
     rng = np.random.default_rng(SEED)
-    # 환경을 함께 적는다. 뒤에 커밋본과 수치가 어긋났을 때 먼저 볼 곳이
-    # 라이브러리 버전인데, 기록이 없으면 그 비교를 할 수 없다.
+    # 환경을 함께 적습니다. 뒤에 커밋본과 수치가 어긋났을 때 먼저 볼 곳이
+    # 라이브러리 버전인데, 기록이 없으면 그 비교를 할 수 없습니다.
     out = {"seed": SEED, "n_boot": N_BOOT, "n_perm": N_PERM, "env": env_versions()}
 
     def save(fig, name):
@@ -178,7 +179,7 @@ def main():
     ax.set_title(f"구술 길이 분포 — 중앙값 {int(np.median(nch)):,}자, 최대 {nch.max():,}자")
     save(fig, "fig02_text_length.png")
 
-    # 인구학 변수와 라벨. 교육년은 값의 의미가 불분명해(7과 9에 몰림, 45 · 78 · 2023 같은 값) 집단 비교에서 뺀다
+    # 인구학 변수와 라벨. 교육년은 값의 의미가 불분명해(7과 9에 몰림, 45 · 78 · 2023 같은 값) 집단 비교에서 뺍니다
     groups = {"성별": [(s, sex == s) for s in sorted(set(sex))],
               "나이": [("60~64", age < 65), ("65~69", (age >= 65) & (age < 70)), ("70~74", (age >= 70) & (age < 75)), ("75+", age >= 75)]}
     cov = {}
@@ -209,7 +210,7 @@ def main():
     # ------------------------------------------------------------------ 3) 같은 평가 화자에서 성능 비교
     full = read_pred(os.path.join(args.pred_dir, "final_serving_full.csv"), "raw")
     s800 = read_pred(os.path.join(args.pred_dir, "final_serving_800.csv"), "raw")
-    # 평가 화자는 03이 저장한 예측 파일의 화자로 정한다 (분할을 다시 계산하지 않으므로 입력 CSV의 행 구성에 영향받지 않음)
+    # 평가 화자는 03이 저장한 예측 파일의 화자로 정합니다 (분할을 다시 계산하지 않으므로 입력 CSV의 행 구성에 영향받지 않음)
     test_ids = set(full)
     assert test_ids == set(s800) and test_ids <= set(sid), "예측 파일의 화자가 CSV와 맞지 않음"
     te = np.isin(sid, list(test_ids)); tr = ~te
@@ -379,7 +380,7 @@ def main():
     ax.grid(axis="y", visible=False)
     save(fig, "fig09_subgroup.png")
 
-    # 재학습 4모델(5 epoch)의 화자 점수 사이 순위상관. 배포 가중치의 모델별 예측은 저장되어 있지 않아 재학습 예측을 쓴다
+    # 재학습 4모델(5 epoch)의 화자 점수 사이 순위상관. 배포 가중치의 모델별 예측은 저장되어 있지 않아 재학습 예측을 씁니다
     rp = {m: read_pred(os.path.join(args.pred_dir, "repro", f"{m}_ep5.csv"), "prob") for m in MEMBERS}
     common_ids = [s for s in sid[te] if all(s in rp[m] for m in MEMBERS)]
     M = np.column_stack([[rp[m][s] for s in common_ids] for m in MEMBERS])

@@ -2,9 +2,9 @@
 """
 04. 우울 위험 선별 API 서버 (FastAPI)
 
-배포 모델 4개(saved_models/final/, 03이 ensemble.json·inference.json 작성)를 로딩한다.
+배포 모델 4개(saved_models/final/, 03이 ensemble.json·inference.json 작성)를 로딩합니다.
 청킹·집계는 평가(03)와 같은 함수(common.chunk_text / common.aggregate)를 쓰고,
-모델별 입력 길이·청크 설정은 각 모델 폴더의 inference.json을 그대로 따른다.
+모델별 입력 길이·청크 설정은 각 모델 폴더의 inference.json을 그대로 따릅니다.
 
 점수: 모델 평균(raw) → ensemble.json 에 calibration 이 있으면 [min, max] 를 0~1로 선형 확장
       (최종본: 0.50 / 0.78) → risk_score
