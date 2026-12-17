@@ -3,8 +3,8 @@
 00. JSON 원본 → 화자별 통합 speakers.csv 생성
 
 AI-Hub 고령자 구술 데이터(dataSetSn=71703)의 JSON 파일들을 읽어 같은 화자(speaker_id)의
-여러 답변을 하나로 합치고, 우울점수(PHQ-2 유사)·불안점수(GAD-2 유사)·인구통계 정보를 정리한다.
-파이프라인의 첫 단계이며, 출력(speakers.csv)은 01_preprocess_kssds.py의 입력이 된다.
+여러 답변을 하나로 합치고, 우울점수(PHQ-2 유사)·불안점수(GAD-2 유사)·인구통계 정보를 정리합니다.
+파이프라인의 첫 단계이며, 출력(speakers.csv)은 01_preprocess_kssds.py의 입력이 됩니다.
 
 [JSON 구조]
   qa: [{question, answer}, ...]     # 질문·답변 쌍

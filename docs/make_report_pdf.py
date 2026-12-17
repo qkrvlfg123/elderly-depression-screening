@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """종합보고서.md -> 종합보고서.html -> 종합보고서.pdf
 
-PDF 는 Chrome 의 print-to-pdf 로 만든다(기존 PDF 와 같은 방식: Producer = Skia/PDF).
+PDF 는 Chrome 의 print-to-pdf 로 만듭니다(기존 PDF 와 같은 방식: Producer = Skia/PDF).
 실행:  python docs/make_report_pdf.py
-PDF 에는 생성 시각이 들어가므로 바이트 단위로 같지는 않고, 쪽 구성이 같게 나온다.
+PDF 에는 생성 시각이 들어가므로 바이트 단위로 같지는 않고, 쪽 구성이 같게 나옵니다.
 의존성 없음(표준 라이브러리 + Chrome).
 """
 import os
@@ -49,8 +49,8 @@ th { background: #eef3f8; font-weight: 700; }
 tr:nth-child(even) td { background: #fafbfd; }
 figure { margin: 8px 0 10px; page-break-inside: avoid; }
 figure .cap { font-size: 9.2pt; font-weight: 700; color: #2f4858; margin-bottom: 5px; }
-/* 세로로 긴 그림은 높이를 묶는다. 안 묶으면 그림 한 장이 쪽 높이를 거의 다 먹어
-   통째로 다음 쪽으로 밀리고, 앞 쪽이 비어 버린다(그림 11·22·26·35·36·40). */
+/* 세로로 긴 그림은 높이를 묶습니다. 안 묶으면 그림 한 장이 쪽 높이를 거의 다 먹어
+   통째로 다음 쪽으로 밀리고, 앞 쪽이 비어 버립니다(그림 11·22·26·35·36·40). */
 img { display: block; max-width: 100%; max-height: 150mm; width: auto; height: auto;
       margin: 0 auto; border: 1px solid #dde4ec; }
 code { font-family: Consolas,'Courier New',monospace; font-size: 9pt;
@@ -69,7 +69,7 @@ BOX = re.compile(r"[┌┐└┘├┤┬┴┼]")
 
 
 def inline(text):
-    """인라인 마크다운 -> HTML. 코드 조각을 먼저 빼 두어 그 안은 건드리지 않는다."""
+    """인라인 마크다운 -> HTML. 코드 조각을 먼저 빼 두어 그 안은 건드리지 않습니다."""
     slots = []
 
     def stash(m):
@@ -96,11 +96,11 @@ def is_sep(line):
 
 
 def _img_size(src, dpi=200.0, max_mm=168.0):
-    """그림을 그릴 때 쓴 크기(화소/dpi)대로 인쇄한다.
+    """그림을 그릴 때 쓴 크기(화소/dpi)대로 인쇄합니다.
 
     모든 그림을 폭 100% 로 깔면 좁게 그린 그림은 확대돼 선이 뭉개지고,
-    넓게 그린 그림은 축소돼 글자가 6pt 까지 작아진다. 원래 크기를 지키면
-    그림마다 글자 크기가 들쭉날쭉하지 않는다.
+    넓게 그린 그림은 축소돼 글자가 6pt 까지 작아집니다. 원래 크기를 지키면
+    그림마다 글자 크기가 들쭉날쭉하지 않습니다.
     """
     try:
         from PIL import Image
@@ -127,7 +127,7 @@ def convert(md):
             continue
 
         # 코드 블록. 이 처리가 없으면 블록 안의 "#" 주석이 제목으로 잡혀
-        # 쪽이 끊기고, 대괄호가 링크로 바뀐다.
+        # 쪽이 끊기고, 대괄호가 링크로 바뀝니다.
         if line.startswith(FENCE):
             i += 1
             buf = []
@@ -183,7 +183,7 @@ def convert(md):
             ))
             continue
 
-        # 그림: 캡션 문단(**[그림 n]** …) 과 이미지를 한 덩어리로 묶어 쪽이 갈리지 않게 한다
+        # 그림: 캡션 문단(**[그림 n]** …) 과 이미지를 한 덩어리로 묶어 쪽이 갈리지 않게 합니다
         cap = None
         if line.startswith("**[") and i + 1 < len(lines):
             nxt = i + 1
@@ -223,7 +223,7 @@ def find_chrome():
     for c in CHROME_CANDIDATES:
         if Path(c).exists():
             return c
-    sys.exit("Chrome 을 찾지 못했다. CHROME_CANDIDATES 에 경로를 추가할 것.")
+    sys.exit("Chrome 을 찾지 못했습니다. CHROME_CANDIDATES 에 경로를 추가할 것.")
 
 
 def main():

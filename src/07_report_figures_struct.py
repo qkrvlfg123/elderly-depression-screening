@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """07. 종합 보고서용 그림 — 구조 · 트러블슈팅 (fig12~fig20)
 
-06_report_figures.py 와 같은 색 · 글꼴 규약을 쓴다. 모델 가중치를 올리지 않는다.
-입력은 화자 CSV 와 results/ 의 예측 · JSON 뿐이다.
+06_report_figures.py 와 같은 색 · 글꼴 규약을 씁니다. 모델 가중치를 올리지 않습니다.
+입력은 화자 CSV 와 results/ 의 예측 · JSON 뿐입니다.
 
 [실행] python src/07_report_figures_struct.py --csv speakers.csv
 """
@@ -16,7 +16,8 @@ from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 C1, C2, C3, C4, C5 = "#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"
 INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 plt.rcParams.update({
-    "font.family": "Malgun Gothic", "axes.unicode_minus": False,
+    "font.family": ["Malgun Gothic", "AppleGothic", "NanumGothic",
+                    "Noto Sans CJK KR", "DejaVu Sans"], "axes.unicode_minus": False,
     "figure.dpi": 200, "savefig.dpi": 200, "savefig.bbox": "tight",
     "axes.edgecolor": AXIS, "axes.labelcolor": INK2, "axes.titlecolor": INK,
     "axes.titlesize": 14, "axes.titleweight": "bold", "axes.titlelocation": "left",
@@ -111,7 +112,7 @@ box(ax, 0.815, 0.300, 0.170, 0.365, "웹 화면\n\n행복지수\n자서전 · �
 arrow(ax, 0.180, 0.3575, 0.240, 0.420, AXIS)
 arrow(ax, 0.739, 0.4825, 0.815, 0.4825, C1)
 ax.text(0.777, 0.525, "POST /predict", ha="center", fontsize=9.6, color=C1, fontweight="bold")
-ax.text(0.5, 0.075, "경계는 POST /predict 하나. 화면은 happiness_index · grade · message 만 읽는다.",
+ax.text(0.5, 0.075, "경계는 POST /predict 하나. 화면은 happiness_index · grade · message 만 읽습니다.",
         ha="center", fontsize=10.7, color=INK2)
 ax.set_title("서비스 안에서의 위치와 담당 구분 (점선 = 팀 담당, 실선 = 이 저장소)",
              loc="left", fontsize=14.3, fontweight="bold", color=INK)
@@ -141,7 +142,7 @@ for name, *cells in rows:
         fc = "#ffffff" if j != 1 else ("#fdeee6" if not same else "#ffffff")
         ec = C2 if (j == 1 and not same) else AXIS
         box(ax, xs[j + 1], y, ws[j + 1], hgt, c, fc, ec, 8.2)
-ax.text(0.0, 0.015, "주황 = 학습·평가와 다른 칸. 발표 최종본은 다섯 항목이 모두 어긋났고, 현재 저장소는 모두 같다.",
+ax.text(0.0, 0.015, "주황 = 학습·평가와 다른 칸. 발표 최종본은 다섯 항목이 모두 어긋났고, 현재 저장소는 모두 같습니다.",
         fontsize=10.7, color=C2)
 ax.set_title("같은 POST /predict 를 내보낸 서버 세 판", loc="left", fontsize=14.3, fontweight="bold", color=INK)
 save(fig, "fig15_three_servers.png")
@@ -199,14 +200,14 @@ for ax, (nm, cc, mc, col) in zip(axes, [("KoBigBird  4,096자 × 최대 2", 4096
     ax.set_xticks(list(vc.index)); ax.set_xlabel("청크 수"); ax.set_ylabel("화자 수")
     ax.set_ylim(0, len(n) * 1.12)
     ax.set_title(f"{nm}\n상한 포화 {100*(k == mc).mean():.1f}%", fontsize=12.5)
-fig.suptitle("최댓값 집계의 길이 효과가 작동하는 구간 — 상한에 붙으면 더 오르지 않는다",
+fig.suptitle("최댓값 집계의 길이 효과가 작동하는 구간 — 상한에 붙으면 더 오르지 않습니다",
              x=0.01, ha="left", fontsize=14.3, fontweight="bold", color=INK)
 fig.tight_layout(rect=[0, 0, 1, 0.93])
 save(fig, "fig17_chunk_saturation.png")
 
 # ── F18 길이와 위험도 (현재 구성) ─────────────────────────────────
-# 배포 앙상블 점수는 03 이 저장한 final_serving_full.csv 가 정본이다.
-# preds/<모델>_test.csv 는 02 가 남긴 다른 회차(앙상블 AUROC 0.626)라 쓰지 않는다.
+# 배포 앙상블 점수는 03 이 저장한 final_serving_full.csv 가 정본입니다.
+# preds/<모델>_test.csv 는 02 가 남긴 다른 회차(앙상블 AUROC 0.626)라 쓰지 않습니다.
 P = pd.read_csv(os.path.join(ROOT, "results", "preds", "final_serving_full.csv"))
 P["sid"] = P["sid"].astype(str); P = P.set_index("sid")
 P["score"] = ((P["raw"] - CAL_MIN) / (CAL_MAX - CAL_MIN)).clip(0, 1)
@@ -231,7 +232,7 @@ for i in range(4):
 ax.set_xticks(x); ax.set_xticklabels([f"{l}\n{int(m):,}자" for l, m in zip(g.index, g["med"])], fontsize=10.4)
 ax.set_ylim(0, 0.33); ax.legend(loc="upper center", ncol=2)
 ax.set_title(f"글자수 4분위 — 라벨 자체는 {rho_l:+.3f}", fontsize=12.7)
-fig.suptitle("현재 구성(청크 평균)에도 길이 효과가 약하게 남아 있다 — 평가 화자 1,164명",
+fig.suptitle("현재 구성(청크 평균)에도 길이 효과가 약하게 남아 있습니다. 평가 화자 1,164명",
              x=0.01, ha="left", fontsize=14.3, fontweight="bold", color=INK)
 fig.tight_layout(rect=[0, 0, 1, 0.92])
 save(fig, "fig18_length_bias.png")
@@ -260,7 +261,7 @@ ax.set_xticks(x); ax.set_xticklabels([r[0] for r in res], fontsize=11.4)
 ax.set_ylim(0, 150); ax.set_ylabel("두 함수 결과가 다른 화자 비율 (%)")
 ax.set_yticks([0, 20, 40, 60, 80, 100]); ax.legend(loc="upper left", framealpha=0)
 ax.set_title("학습 청킹(chunk_text_train_legacy) ↔ 평가·서빙 청킹(chunk_text)\n"
-             "문장부호가 없으면 갈라진다 — 긴 문장을 상한 단위로 쪼개는 줄이 학습 쪽에 없다", fontsize=12.7)
+             "문장부호가 없으면 갈라짐 — 긴 문장을 상한 단위로 쪼개는 줄이 학습 쪽에 없습니다", fontsize=12.7)
 save(fig, "fig19_chunker_gap.png")
 
 # ── F20 검증 하네스 ───────────────────────────────────────────────
@@ -277,8 +278,8 @@ for name, val, col in items:
     box(ax, 0.01 + ind, y - 0.112, 0.50 - ind, 0.102, name, "#ffffff", col, 8.6)
     box(ax, 0.54, y - 0.112, 0.45, 0.102, val, "#f7f9fb", AXIS, 8.6, INK2)
     y -= 0.136
-ax.text(0.01, 0.015, "검사가 통과했다는 사실만으로는 그 검사가 무엇을 막는지 알 수 없다. "
-                      "그래서 모든 검사에 역방향 시험을 붙인다.", fontsize=10.9, color=INK2)
+ax.text(0.01, 0.015, "검사가 통과했다는 사실만으로는 그 검사가 무엇을 막는지 알 수 없습니다. "
+                      "그래서 모든 검사에 역방향 시험을 붙입니다.", fontsize=10.9, color=INK2)
 ax.set_title("검증 하네스 — 검사와 그 검사의 역방향 시험 (전부 CI)", loc="left",
              fontsize=14.3, fontweight="bold", color=INK)
 save(fig, "fig20_harness.png")

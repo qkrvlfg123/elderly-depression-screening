@@ -2,8 +2,8 @@
 """
 02. 최종 앙상블 4모델 재학습
 
-이전 최종 앙상블(AUROC 0.674 보고)을 같은 데이터·분할·설정으로 다시 학습한다.
-학습 코드는 당시 스크립트(run.T.py)의 청킹·데이터셋·손실·학습 루프를 그대로 옮겼다 (fp32).
+이전 최종 앙상블(AUROC 0.674 보고)을 같은 데이터·분할·설정으로 다시 학습합니다.
+학습 코드는 당시 스크립트(run.T.py)의 청킹·데이터셋·손실·학습 루프를 그대로 옮겼습니다 (fp32).
 
   - 데이터: speakers_clean_kssds.csv (KSSDS 문장 분리, 라벨 불일치 4명 제외, 5,819명)
   - 분할  : 화자 8:2 (train_test_split, random_state=42) → train 4,655 / test 1,164
@@ -11,13 +11,13 @@
   - 설정  : 5 epoch, KoBigBird 3072토큰·6000자×5청크·배치1×누적16·lr 1e-5,
             KLUE 계열 512토큰·800자×8청크·배치16·lr 2e-5, pos_weight 5, focal γ=2 (_f만)
 
-당시에는 모델마다 test AUROC가 가장 높은 epoch을 골랐다. 여기서는 epoch마다 test 예측을
-모두 저장하고 두 값을 함께 보고한다.
+당시에는 모델마다 test AUROC가 가장 높은 epoch을 골랐습니다. 여기서는 epoch마다 test 예측을
+모두 저장하고 두 값을 함께 보고합니다.
   - fixed_last : 미리 정한 규칙(마지막 epoch 5). 대표값
   - best_test  : 당시 방식(test로 epoch 선택). 재현 확인용, 낙관적
 
 [실행] python src/02_train_final.py --csv speakers_clean_kssds.csv
-완료된 구성은 건너뛴다. 가중치(마지막 epoch)는 saved_models/repro/<구성>/ 에 저장.
+완료된 구성은 건너뜁니다. 가중치(마지막 epoch)는 saved_models/repro/<구성>/ 에 저장.
 """
 import os
 import re
@@ -80,7 +80,7 @@ class FocalLoss(nn.Module):
 
 
 def train_epochs(name, cfg, seed, focal, tr_df, te_df, truth, device, save_dir):
-    """당시 train_predict와 같은 학습. epoch마다 test 화자별 예측을 저장한다."""
+    """당시 train_predict와 같은 학습. epoch마다 test 화자별 예측을 저장합니다."""
     torch.manual_seed(seed); np.random.seed(seed)
     print(f"\n=== [{name}] 학습 ===", flush=True)
     tok = AutoTokenizer.from_pretrained(cfg["mn"])

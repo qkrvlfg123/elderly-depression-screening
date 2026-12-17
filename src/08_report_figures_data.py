@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """08. 종합 보고서용 그림 — 데이터 점검 · 통계 검정 · SHAP 검증 (fig21~fig30)
 
-06_report_figures.py 와 같은 색 · 글꼴 규약을 쓴다. 모델 가중치를 올리지 않고,
-트랜스포머 점수는 03 이 저장한 results/preds/final_serving_full.csv 를 읽는다.
-SHAP 은 설명용으로 다시 학습한 TF-IDF 로지스틱에 붙인다(배포 모델이 아니다).
+06_report_figures.py 와 같은 색 · 글꼴 규약을 씁니다. 모델 가중치를 올리지 않고,
+트랜스포머 점수는 03 이 저장한 results/preds/final_serving_full.csv 를 읽습니다.
+SHAP 은 설명용으로 다시 학습한 TF-IDF 로지스틱에 붙입니다(배포 모델이 아닙니다).
 
 [실행] python src/08_report_figures_data.py --csv speakers.csv
 """
@@ -57,8 +57,8 @@ df = pd.read_csv(a.csv)
 df["speaker_id"] = df["speaker_id"].astype(str)
 df = df[~df["speaker_id"].isin(CM.EXCLUDE_SPEAKERS)].reset_index(drop=True)
 y = (df["PHQ2"] >= CUT).astype(int).values
-# 평가 화자는 저장된 예측 파일을 정본으로 쓴다. common.final_test_ids 는
-# 문장 분리 후 CSV(5,819행) 기준이라, 원문 CSV(5,823행)로 부르면 다른 분할이 나온다.
+# 평가 화자는 저장된 예측 파일을 정본으로 씁니다. common.final_test_ids 는
+# 문장 분리 후 CSV(5,819행) 기준이라, 원문 CSV(5,823행)로 부르면 다른 분할이 나옵니다.
 te_ids = set(pd.read_csv(os.path.join(ROOT, "results", "preds",
                                       "KLUE-BERT_42_test.csv"))["sid"].astype(str))
 te = df["speaker_id"].isin(te_ids).values
@@ -84,7 +84,7 @@ ax.set_xticks(range(ct.shape[1])); ax.set_xticklabels(ct.columns, fontsize=9.8)
 ax.set_yticks(range(ct.shape[0])); ax.set_yticklabels(ct.index, fontsize=9.8)
 ax.set_xlabel("불안 2문항"); ax.set_ylabel("우울 2문항"); ax.grid(False)
 ax.set_title(f"두 척도의 동반 분포  (스피어만 {rho:.3f})", fontsize=12.5)
-fig.suptitle("선별 문항 분포 — 우울과 불안이 강하게 같이 움직인다", x=0.01, ha="left",
+fig.suptitle("선별 문항 분포 — 우울과 불안이 강하게 같이 움직입니다", x=0.01, ha="left",
              fontsize=14.3, fontweight="bold", color=INK)
 fig.tight_layout(rect=[0, 0, 1, 0.9]); save(fig, "fig21_items.png")
 S["phq_gad_spearman"] = round(float(rho), 4); S["phq_gad_p"] = float(p)
@@ -142,8 +142,8 @@ for i, v in enumerate(chis):
 ax.set_yticks(range(len(labs))); ax.set_yticklabels([l[0] for l in labs], fontsize=11.7)
 ax.invert_yaxis()
 ax.set_xlim(0, max(chis) * 2.3); ax.set_xlabel("Cramér's V (연관 강도)")
-ax.set_title("범주형 공변량 — 통계적으로 유의하나 연관은 약하다", fontsize=12.7)
-fig.suptitle("라벨과 공변량의 관계 — 텍스트 밖 변수로는 거의 설명되지 않는다",
+ax.set_title("범주형 공변량 — 통계적으로 유의하나 연관은 약합니다", fontsize=12.7)
+fig.suptitle("라벨과 공변량의 관계 — 텍스트 밖 변수로는 거의 설명되지 않습니다",
              x=0.01, ha="left", fontsize=14.3, fontweight="bold", color=INK)
 fig.tight_layout(rect=[0, 0, 1, 0.9]); save(fig, "fig22_covariates.png")
 
@@ -206,7 +206,7 @@ for i, v in enumerate(rates):
 ax.set_xticks([0, 1]); ax.set_xticklabels(["학습", "평가"], fontsize=11.7)
 ax.set_ylim(0, 0.32); ax.set_ylabel("위험군 비율")
 ax.set_title(f"라벨 비율  χ² p={p_lab:.2f} · 성별 p={p_sex:.2f}", fontsize=12.7)
-fig.suptitle("화자 단위 8:2 분할의 동질성 — 층화하지 않았는데도 치우치지 않았다",
+fig.suptitle("화자 단위 8:2 분할의 동질성 — 층화하지 않았는데도 치우치지 않았습니다",
              x=0.01, ha="left", fontsize=14.3, fontweight="bold", color=INK)
 fig.tight_layout(rect=[0, 0, 1, 0.9]); save(fig, "fig24_split.png")
 json.dump(S, open(a.stats, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
@@ -236,8 +236,8 @@ print("word TF-IDF AUROC %.4f" % auc_word, flush=True)
 S["auc_char_tfidf"] = round(float(auc_char), 4); S["auc_word_tfidf"] = round(float(auc_word), 4)
 
 # ── SHAP (선형 모델은 해석적으로 정확: phi_i = beta_i * (x_i - E[x_i])) ──
-# 선형 모델의 SHAP 은 phi_i = beta_i * (x_i - E[x_i]) 로 정확히 떨어진다.
-# shap.LinearExplainer 는 배경을 100개로 추려 근사하므로 직접 계산한다.
+# 선형 모델의 SHAP 은 phi_i = beta_i * (x_i - E[x_i]) 로 정확히 떨어집니다.
+# shap.LinearExplainer 는 배경을 100개로 추려 근사하므로 직접 계산합니다.
 import shap  # 설치 확인용(값은 아래에서 직접 계산)
 beta = clf_w.coef_.ravel()
 bg_mean = np.asarray(Xw_tr.mean(axis=0)).ravel()
@@ -288,8 +288,8 @@ fig.suptitle("개별 설명 — 같은 모델이 한 사람을 어떻게 읽었�
 fig.tight_layout(rect=[0, 0, 1, 0.9]); save(fig, "fig27_shap_local.png")
 
 # ── fig28 PR 곡선 ────────────────────────────────────────────────
-# 배포 앙상블 점수는 03 이 저장한 final_serving_full.csv 를 쓴다.
-# preds/<모델>_test.csv 는 02 가 남긴 다른 회차라 AUROC 가 0.626 으로 다르다.
+# 배포 앙상블 점수는 03 이 저장한 final_serving_full.csv 를 씁니다.
+# preds/<모델>_test.csv 는 02 가 남긴 다른 회차라 AUROC 가 0.626 으로 다릅니다.
 FS = pd.read_csv(os.path.join(ROOT, "results", "preds", "final_serving_full.csv"))
 FS["sid"] = FS["sid"].astype(str); FS = FS.set_index("sid")
 sid_order = df.loc[te, "speaker_id"].values

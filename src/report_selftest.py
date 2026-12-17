@@ -3,11 +3,11 @@
 실행:  python src/report_selftest.py      (데이터·모델 가중치·네트워크 불필요)
 
 대조 도구가 "전부 일치"를 출력한다는 사실만으로는 그 도구가 무엇을 실제로 막고 있는지
-알 수 없다. 이 스크립트는 저장소 파일을 임시 폴더로 복사해 한 곳씩 일부러 어긋나게
-바꾸고, 대조 도구를 그대로 돌려 어긋남이 보고되는지 확인한다.
+알 수 없습니다. 이 스크립트는 저장소 파일을 임시 폴더로 복사해 한 곳씩 일부러 어긋나게
+바꾸고, 대조 도구를 그대로 돌려 어긋남이 보고되는지 확인합니다.
 
-보고되지 않는 변경은 대조가 덮지 못하는 범위이므로 근거와 함께 표에 남긴다.
-원본 파일은 바꾸지 않는다. 각 사례는 임시 폴더에서만 적용된다.
+보고되지 않는 변경은 대조가 덮지 못하는 범위이므로 근거와 함께 표에 남깁니다.
+원본 파일은 바꾸지 않습니다. 각 사례는 임시 폴더에서만 적용됩니다.
 """
 from pathlib import Path
 import json
@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def patch(tmp, rel, old, new):
     path = Path(tmp) / rel
     src = path.read_text(encoding="utf-8")
-    assert src.count(old) == 1, f"{rel}: 바꿀 대상이 1개가 아니다 ({src.count(old)}개)"
+    assert src.count(old) == 1, f"{rel}: 바꿀 대상이 1개가 아닙니다 ({src.count(old)}개)"
     path.write_text(src.replace(old, new), encoding="utf-8", newline="")
 
 
@@ -37,88 +37,88 @@ def edit_json(tmp, rel, fn):
 
 
 def m_readme_headline(tmp):
-    """핵심 결과의 AUROC 를 0.661 에서 0.681 로 바꾼다."""
+    """핵심 결과의 AUROC 를 0.661 에서 0.681 로 바꿉니다."""
     patch(tmp, "README.md", "앙상블 AUROC 0.661 (95% CI 0.625–0.697)",
           "앙상블 AUROC 0.681 (95% CI 0.625–0.697)")
 
 
 def m_readme_800(tmp):
-    """핵심 수치 표의 앞 800자 신뢰구간 하한을 0.564 에서 0.524 로 바꾼다(같은 값이 두 곳에 있어 한 곳만)."""
+    """핵심 수치 표의 앞 800자 신뢰구간 하한을 0.564 에서 0.524 로 바꿉니다(같은 값이 두 곳에 있어 한 곳만)."""
     patch(tmp, "README.md",
           "| 배포 4모델 앙상블, 앞 800자 | **0.604** (0.564–0.644) |",
           "| 배포 4모델 앙상블, 앞 800자 | **0.604** (0.524–0.644) |")
 
 
 def m_readme_refer(tmp):
-    """상담 권유 등급의 정밀도를 0.37 에서 0.47 로 바꾼다."""
+    """상담 권유 등급의 정밀도를 0.37 에서 0.47 로 바꿉니다."""
     patch(tmp, "README.md", "재현율 0.26 · 정밀도 0.37 · 특이도 0.87",
           "재현율 0.26 · 정밀도 0.47 · 특이도 0.87")
 
 
 def m_readme_flagged(tmp):
-    """상담 권유 표시율을 15.6% 에서 12.6% 로 바꾼다."""
+    """상담 권유 표시율을 15.6% 에서 12.6% 로 바꿉니다."""
     patch(tmp, "README.md", "전체의 15.6%에 표시", "전체의 12.6%에 표시")
 
 
 def m_readme_cutoff3(tmp):
-    """3점 기준 AUROC 를 0.668 에서 0.688 로 바꾼다."""
+    """3점 기준 AUROC 를 0.668 에서 0.688 로 바꿉니다."""
     patch(tmp, "README.md", "2점 기준 0.661, 3점 기준 0.668", "2점 기준 0.661, 3점 기준 0.688")
 
 
 def m_readme_tfidf_diff(tmp):
-    """앙상블과 TF-IDF 의 차이를 +0.016 에서 +0.026 으로 바꾼다."""
+    """앙상블과 TF-IDF 의 차이를 +0.016 에서 +0.026 으로 바꿉니다."""
     patch(tmp, "README.md", "앙상블과의 차이 +0.016", "앙상블과의 차이 +0.026")
 
 
 def m_readme_speakers(tmp):
-    """전체 화자 수를 5,819명 에서 5,800명 으로 바꾼다(여러 곳 중 한 곳)."""
+    """전체 화자 수를 5,819명 에서 5,800명 으로 바꿉니다(여러 곳 중 한 곳)."""
     patch(tmp, "README.md", "구술 데이터 5,819명을 화자 단위로 통합",
           "구술 데이터 5,800명을 화자 단위로 통합")
 
 
 def m_readme_member(tmp):
-    """최종 4모델 표의 배포 가중치 AUROC 한 칸을 바꾼다."""
+    """최종 4모델 표의 배포 가중치 AUROC 한 칸을 바꿉니다."""
     patch(tmp, "README.md", "| KLUE-RoBERTa_888 | 0.646 | 0.587 | 다른 사전학습 방식 |",
           "| KLUE-RoBERTa_888 | 0.646 | 0.617 | 다른 사전학습 방식 |")
 
 
 def m_serving_recall(tmp):
-    """서빙 결과의 재현율을 혼동행렬과 어긋나게 바꾼다."""
+    """서빙 결과의 재현율을 혼동행렬과 어긋나게 바꿉니다."""
     def fix(d):
         d["inputs"]["full"]["PHQ2>=2"]["refer"]["recall"] = 0.35
     edit_json(tmp, "results/final_serving.json", fix)
 
 
 def m_serving_confusion(tmp):
-    """혼동행렬의 한 칸을 바꿔 합이 평가 화자 수와 어긋나게 한다."""
+    """혼동행렬의 한 칸을 바꿔 합이 평가 화자 수와 어긋나게 합니다."""
     def fix(d):
         d["inputs"]["full"]["PHQ2>=2"]["refer"]["tn"] = 700
     edit_json(tmp, "results/final_serving.json", fix)
 
 
 def m_serving_auroc(tmp):
-    """서빙 AUROC 를 바꿔 다른 두 결과 파일과 어긋나게 한다."""
+    """서빙 AUROC 를 바꿔 다른 두 결과 파일과 어긋나게 합니다."""
     def fix(d):
         d["inputs"]["full"]["PHQ2>=2"]["auroc"] = 0.70
     edit_json(tmp, "results/final_serving.json", fix)
 
 
 def m_serving_grade_rate(tmp):
-    """등급 비율 합이 1 이 되지 않게 한다."""
+    """등급 비율 합이 1 이 되지 않게 합니다."""
     def fix(d):
         d["inputs"]["full"]["PHQ2>=2"]["grade_rate"]["green"] = 0.60
     edit_json(tmp, "results/final_serving.json", fix)
 
 
 def m_stats_positive(tmp):
-    """위험군 수를 바꿔 양성률·점수 분포와 어긋나게 한다."""
+    """위험군 수를 바꿔 양성률·점수 분포와 어긋나게 합니다."""
     def fix(d):
         d["data_check"]["n_positive"] = 1300
     edit_json(tmp, "results/report_stats.json", fix)
 
 
 def m_stats_threshold_table(tmp):
-    """임계값 표의 재현율 단조성을 깬다."""
+    """임계값 표의 재현율 단조성을 깹니다."""
     def fix(d):
         rows = d["thresholds"]["raw_threshold_table"]
         rows[1]["recall"], rows[1]["tp"], rows[1]["fn"] = rows[0]["recall"] + 0.01, rows[0]["tp"] + 3, rows[0]["fn"] - 3
@@ -126,14 +126,14 @@ def m_stats_threshold_table(tmp):
 
 
 def m_stats_brier(tmp):
-    """기준선 Brier 를 p(1-p) 가 아닌 값으로 바꾼다."""
+    """기준선 Brier 를 p(1-p) 가 아닌 값으로 바꿉니다."""
     def fix(d):
         d["calibration"]["brier_constant_base_rate"] = 0.25
     edit_json(tmp, "results/report_stats.json", fix)
 
 
 def m_stats_subgroup_n(tmp):
-    """소집단 인원을 바꿔 전체 평가 화자 수와 어긋나게 한다."""
+    """소집단 인원을 바꿔 전체 평가 화자 수와 어긋나게 합니다."""
     def fix(d):
         for k in d["subgroups"]:
             if k.startswith("성별:"):
@@ -143,7 +143,7 @@ def m_stats_subgroup_n(tmp):
 
 
 def m_stats_permutation(tmp):
-    """순열검정 p 를 순열 횟수로 도달할 수 없는 값으로 바꾼다."""
+    """순열검정 p 를 순열 횟수로 도달할 수 없는 값으로 바꿉니다."""
     def fix(d):
         perm = d["same_test_speakers"]["permutation_test_ensemble"]
         key = "p_value" if "p_value" in perm else "p"
@@ -152,35 +152,35 @@ def m_stats_permutation(tmp):
 
 
 def m_baseline_split(tmp):
-    """baseline_cv.json 의 평가 화자 수를 바꿔 다른 파일과 어긋나게 한다."""
+    """baseline_cv.json 의 평가 화자 수를 바꿔 다른 파일과 어긋나게 합니다."""
     def fix(d):
         d["same_test_speakers"]["n_test"] = 1100
     edit_json(tmp, "results/baseline_cv.json", fix)
 
 
 def m_baseline_diff(tmp):
-    """앙상블 - TF-IDF 차이를 두 AUROC 의 차와 어긋나게 바꾼다."""
+    """앙상블 - TF-IDF 차이를 두 AUROC 의 차와 어긋나게 바꿉니다."""
     def fix(d):
         d["same_test_speakers"]["final_minus_tfidf"]["diff"] = 0.05
     edit_json(tmp, "results/baseline_cv.json", fix)
 
 
 def m_repro_members(tmp):
-    """배포 앙상블 구성원 하나의 이름을 바꿔 재학습 기록과 어긋나게 한다."""
+    """배포 앙상블 구성원 하나의 이름을 바꿔 재학습 기록과 어긋나게 합니다."""
     def fix(d):
         d["ensemble"]["members"][0] = "KoBigBird_9999_f"
     edit_json(tmp, "results/final_serving.json", fix)
 
 
 def m_cv_fold_mean(tmp):
-    """교차검증 폴드별 값을 바꾼다(평균과 어긋나게)."""
+    """교차검증 폴드별 값을 바꿉니다(평균과 어긋나게)."""
     def fix(d):
         d["cross_validation"]["tfidf"]["per_fold"][0] = 0.40
     edit_json(tmp, "results/baseline_cv.json", fix)
 
 
 def m_tfidf_ngrams(tmp):
-    """TF-IDF 상위 n-gram 목록의 한 항목을 바꾼다."""
+    """TF-IDF 상위 n-gram 목록의 한 항목을 바꿉니다."""
     def fix(d):
         d["tfidf_top_ngrams"]["toward_risk"][0] = "바꾼항목"
     edit_json(tmp, "results/report_stats.json", fix)
@@ -214,13 +214,13 @@ CASES = [
 
 # 기대를 "덮이지 않음" 으로 둔 사례의 근거.
 #
-# (E21 은 처음 "덮이지 않음" 이었다. 교차검증 폴드별 값을 아무도 보지 않는 것이 이 시험에서
-#  드러나, 평균·표준편차를 폴드에서 다시 계산하는 검사를 대조 도구에 넣어 메웠다.)
+# (E21 은 처음 "덮이지 않음" 이었습니다. 교차검증 폴드별 값을 아무도 보지 않는 것이 이 시험에서
+#  드러나, 평균·표준편차를 폴드에서 다시 계산하는 검사를 대조 도구에 넣어 메웠습니다.)
 #
 # E22 (TF-IDF 상위 n-gram) - 숫자가 아닌 목록.
-#   어떤 글자 조합이 위험·정상 쪽으로 기울었는지의 목록이다. 재계산에는 원본 텍스트가
-#   필요하고, README 는 일부만 예로 싣는다. 목록을 README 와 글자 단위로 맞춰 보는 검사를
-#   넣으면 덮이지만, 예시 선별이 바뀔 때마다 검사가 깨진다.
+#   어떤 글자 조합이 위험·정상 쪽으로 기울었는지의 목록입니다. 재계산에는 원본 텍스트가
+#   필요하고, README 는 일부만 예로 싣습니다. 목록을 README 와 글자 단위로 맞춰 보는 검사를
+#   넣으면 덮이지만, 예시 선별이 바뀔 때마다 검사가 깨집니다.
 
 
 # ── 실행 ────────────────────────────────────────────────────────────
@@ -292,7 +292,7 @@ def main():
 
     wrong = [r for r in rows if r[2] != r[3]]
     caught = sum(1 for r in rows if r[3] == "잡힘")
-    print(f"\n{len(rows)}개 중 {caught}개를 대조가 잡아냈다. 기대와 다른 사례 {len(wrong)}개.")
+    print(f"\n{len(rows)}개 중 {caught}개를 대조가 잡아냈습니다. 기대와 다른 사례 {len(wrong)}개.")
     for cid, desc, expect, got, _ in wrong:
         print(f"  - {cid} {desc}: 기대 {expect}, 관측 {got}")
     return 1 if wrong else 0
