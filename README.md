@@ -1,5 +1,7 @@
 # 사랑방 자서전 우울 위험 선별 모델 — 구술(STT 전사) 텍스트 분류와 추론 API
 
+[![노인 우울 위험 선별 모델 한 장 요약 슬라이드](docs/figs/portfolio_slide.jpg)](docs/figs/portfolio_slide.jpg)
+
 [![demo](https://img.shields.io/badge/live-demo-blue)](https://sarangbang-autobiography.vercel.app/)
 [![report](https://img.shields.io/badge/report-PDF-green)](./docs/final_report.pdf)
 
